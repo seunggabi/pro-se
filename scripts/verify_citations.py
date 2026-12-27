@@ -6,10 +6,10 @@ law.go.kr 은 없는 조문 주소에도 HTTP 200 을 준다. 그래서 링크�
 1. 인용한 조문이 현행 법령에 실제로 있는가 (없으면 MISSING)
 2. 링크가 있는 줄에 적힌 수치(3개월, 20년, 5천만원 등)가 그 조문 본문에 나오는가
    (안 나오면 CHECK: 사람이 읽어 볼 줄. 다른 조문의 수치를 같이 적은 줄도 걸린다.
-   사람이 확인해 verified_numbers.txt 에 적은 것은 다시 알리지 않는다)
+   원문과 대조해 verified_numbers.txt 에 적은 것은 다시 알리지 않는다)
 
 끝날 때의 값: 0 문제없음, 1 없음이 있음, 2 인자가 틀림, 3 law.go.kr 접속이 막힘
-요청은 한 번에 하나씩 보내고, 같은 주소는 한 번만 받으며, 실패해도 다시 보내지 않는다.
+요청은 한 번에 하나씩 보내고, 같은 주소는 한 번만 받으며(처음의 접속 확인은 따로), 실패해도 다시 보내지 않는다.
 
 실행: py scripts/verify_citations.py   (저장소 루트에서, 표준 라이브러리만 사용)
       py scripts/verify_citations.py cases/civil/파일.md ...   적은 md 만 대조
@@ -48,7 +48,7 @@ def blocked():
 
 
 def verified(text):
-    """사람이 원문과 대조한 (문서, 조문, 수치). 형식은 verified_numbers.txt 머리에 있다."""
+    """원문과 대조해 둔 (문서, 조문, 수치). 형식은 verified_numbers.txt 머리에 있다."""
     done = set()
     for row in text.splitlines():
         if row and not row.startswith("#"):
