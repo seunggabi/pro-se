@@ -31,6 +31,7 @@ jobs:
         if: github.event_name == 'pull_request'
         continue-on-error: true
         timeout-minutes: 8
+        shell: bash
         run: |
           git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.md' | xargs -0 -r python3 scripts/verify_citations.py || {
             echo "::warning::인용 대조가 실패했습니다. 이 단계의 로그를 보고 직접 확인해 주세요."
