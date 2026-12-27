@@ -17,9 +17,14 @@
 
 **왜 만들었나요.** 법률 정보에 누구나 쉽게 닿을 수 있으면 좋겠다는 생각에서 시작했습니다. 전문가의 도움을 대신하려는 것이 아닙니다. 직접 할 수 있는 일과 전문가에게 맡길 일을 스스로 가려내도록 돕습니다. 변호사, 법무사, 법을 공부하는 분, 직접 소송을 해 본 분 누구의 검토와 [기여](https://github.com/seunggabi/self-lawsuit-kr/blob/main/CONTRIBUTING.md)도 환영합니다.
 
-**어디서 시작하나요.** [시작하기](docs/시작하기.md)에서 내 상황 한 줄을 고르세요. 법원이나 경찰의 서류를 이미 받았으면 [급할 때 바로 가기](#급할-때-바로-가기)부터 보세요.
+## 바로 시작하기
 
-**AI와 같이 하려면** 아래를 AI(ChatGPT, Claude, Gemini 등)에 붙여 넣고, 맨 아래 **"내 상황"만 내 일로 바꾸세요.** 무엇을 물어야 할지 몰라도 됩니다. 있었던 일을 한 줄만 쓰면 AI가 필요한 것을 물어봅니다([다른 예시와 주의할 점](docs/AI-프롬프트.md)).
+| 입구 | 이럴 때 | 할 일 |
+|---|---|---|
+| **받은 서류로 시작** | 법원, 경찰, 관공서 등에서 서류가 왔다 | [급할 때 바로 가기](#급할-때-바로-가기)에서 서류 제목과 기한을 찾습니다 |
+| **내 상황으로 시작** | 받은 서류가 없다 | [내 상황 고르기](docs/시작하기.md#내-상황-고르기)에서 한 줄을 고릅니다. 사례의 대입표에 내 사실을 넣고 서식 예시로 쓴 뒤, [점검 도구](#내기-전-점검)로 빈칸을 찾습니다. 위험하거나 방금 송금했으면 [지금 급한가요](docs/시작하기.md#지금-급한가요)가 먼저입니다 |
+
+**어느 입구든 AI와 같이 하려면** 아래를 AI(ChatGPT, Claude, Gemini 등)에 붙여 넣고, 맨 아래 **"내 상황"만 내 일로 바꾸세요.** 무엇을 물어야 할지 몰라도 됩니다. 있었던 일을 한 줄만 쓰면 AI가 필요한 것을 물어봅니다([다른 예시와 주의할 점](docs/AI-프롬프트.md)).
 
 ```text
 내 일을 직접 준비하려고 해. 도와줘.
@@ -32,7 +37,14 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 내 상황: 친구가 300만원을 빌려 가서 안 갚아요.
 ```
 
-**AI가 주소를 못 열면** [릴리스](https://github.com/seunggabi/self-lawsuit-kr/releases)에서 묶음(zip)을 받아 풀고, 내 상황의 파일 하나를 AI에 올리세요. 긴 파일은 AI가 다 못 읽을 수 있으니, 읽지 못한 부분이 있는지 물어보세요.
+| 쓰는 앱 | 시작하는 법 (공식 안내를 2026-12-28에 확인) |
+|---|---|
+| Claude | 입력창의 "+"에서 웹 검색을 켜고 붙여 넣습니다. 켜야 주소를 엽니다([안내](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search)) |
+| ChatGPT | 그대로 붙여 넣습니다. 붙여 넣은 주소를 여는지는 **확인 필요**([웹 검색 안내](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt)에 없음). 무료는 파일을 하루 3개까지 올립니다([안내](https://help.openai.com/en/articles/8555545-file-uploads-faq)) |
+| Gemini | 그대로 붙여 넣습니다. 주소를 여는지는 **확인 필요**(공식 안내를 찾지 못함). 파일은 올릴 수 있습니다([안내](https://support.google.com/gemini/answer/14903178?hl=en)) |
+| Claude Code | [한 줄로 설치](#ai와-함께-쓰기)하고 내 상황을 말합니다 |
+
+**AI가 주소를 못 열면** [릴리스](https://github.com/seunggabi/self-lawsuit-kr/releases)에서 묶음(zip)을 받아 풀고, 내 상황의 파일 **하나만** 올리세요. 긴 파일은 AI가 다 못 읽을 수 있으니, 읽지 못한 부분이 있는지 물어보세요. 이 표는 안내 글만 읽고 썼고, 어느 앱에서도 직접 해 보지 않았습니다. 화면과 한도는 바뀔 수 있습니다.
 
 **꼭 지킬 것 두 가지**
 
@@ -40,16 +52,6 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 2. **내 사건에만, 사실대로 쓰세요.** 허위로 고소하면 무고죄가 될 수 있습니다. 남의 사건 서류는 무료라도 대신 써 주지 마세요([이유](#라이선스)).
 
 ## 한눈에 보기
-
-### 이렇게 쓰세요
-
-| 내 상황 | 쓰는 법 |
-|---|---|
-| 서류를 받았고 급하다 | [급할 때 바로 가기](#급할-때-바로-가기)에서 서류 제목과 기한을 찾습니다 |
-| AI와 함께 준비하고 싶다 | [붙여 넣을 글](docs/AI-프롬프트.md#붙여-넣을-글)을 AI에 넣고 내 상황을 한두 문장으로 말합니다. Claude Code는 [한 줄로 설치](#ai와-함께-쓰기)합니다 |
-| 직접 읽고 싶다 | [시작하기](docs/시작하기.md)에서 상황을 고르고, [사례](#유형별-사례집)의 대입표에 내 사실을 넣은 뒤 [서식 예시](#서식-예시)로 씁니다 |
-| 서류를 다 썼다 | [점검 도구](#내기-전-점검)로 빈칸과 금액 불일치를 찾고, 기한은 담당 기관에 확인합니다 |
-| 내용을 고치거나 보태고 싶다 | [기여 방법](https://github.com/seunggabi/self-lawsuit-kr/blob/main/CONTRIBUTING.md)과 [할 일 목록](https://github.com/seunggabi/self-lawsuit-kr/issues)을 봅니다 |
 
 ### 어디까지 다루나요
 
@@ -60,8 +62,6 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 | 행정 | 5개 | 음주운전 면허 취소·정지, 청소년 주류 제공 영업정지, 학교폭력(피해학생, 지목된 학생), 산재 불승인 |
 
 서식 예시는 82개입니다. 문서에 인용한 조문 약 5,800곳과 판례 약 1,200곳은 스크립트로 law.go.kr과 대조합니다([검증 방법](#검증-방법)).
-
-**다루지 않는 분야:** 행정소송 소장 쓰는 법, 세금, 특허. 부족한 점과 할 일은 [이슈 목록](https://github.com/seunggabi/self-lawsuit-kr/issues)에 있습니다.
 
 ### 평가 점수
 
@@ -144,9 +144,6 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 자료를 나중에 보충할 수 있는지는 접수처에 확인하세요(확인 필요). 재정신청서에는 처음부터 이유를 적어야 합니다([형사소송법 제260조](https://www.law.go.kr/법령/형사소송법/제260조)).
 
 ## 목차
-
-처음이라면 [시작하기](docs/시작하기.md)에서 내 상황을 찾으세요. 읽을 문서와 쓸 서식을 순서대로 안내합니다.
-모르는 말은 [용어집](docs/용어집.md)에 있습니다.
 
 ### 급할 때 바로 가기
 
@@ -329,7 +326,7 @@ ieumoffice convert 내서류.md --to docx
 
 ## AI와 함께 쓰기
 
-**Claude Code를 쓰면 한 줄로 설치합니다**(2.1.275 이상). 설치한 뒤 내 상황을 말하면 됩니다.
+**Claude Code를 쓰면 한 줄로 설치합니다**(2.1.275 이상). 설치한 뒤 내 상황을 말하면 됩니다. 다른 AI는 [맨 위의 글](#바로-시작하기)을 붙여 넣습니다.
 
 ```
 /plugin install self-lawsuit-kr --marketplace seunggabi/self-lawsuit-kr
@@ -337,7 +334,10 @@ ieumoffice convert 내서류.md --to docx
 
 설치한 뒤 첫 세션에서 GitHub 스타를 눌러 주실지 한 번만 묻습니다. 대신 누르거나 정보를 보내지 않습니다([훅 내용](https://github.com/seunggabi/self-lawsuit-kr/blob/main/hooks/hooks.json)).
 
-다른 AI를 쓰거나 설치하지 않으려면 [붙여 넣을 글](docs/AI-프롬프트.md#붙여-넣을-글)을 복사해 "내 상황"만 바꿔 붙여 넣습니다. AI가 링크를 열지 못하면 같은 문서의 안내를 따르세요.
+**법령 원문을 함께 보려면** 초안에 나온 조문과 판례를 아래 도구로 다시 읽습니다. 원문에 있어도 내 사건에 맞는다는 뜻은 아닙니다.
+
+- 이 저장소의 `scripts/law.py`([MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/scripts/LICENSE)): 저장소를 내려받은 폴더에서 `py scripts/law.py 민법 제544조`나 `py scripts/law.py 판례 2020도6085`를 실행하면 law.go.kr 원문이 나옵니다. 파이썬이 필요합니다.
+- [korean-law-mcp](https://github.com/chrisryugj/korean-law-mcp)(MIT): AI 앱에 연결해 법제처 자료를 조회하는, 이 저장소와 관계없는 다른 사람의 도구입니다. 연결 방법은 그쪽 설명서에 있습니다. 공개 서버에 연결하면 조회한 말이 그 서버로 가니 사건 내용과 개인정보는 넣지 마세요. 설명서와 라이선스만 읽었고(2026-12-28) 설치하거나 시험하지 않았습니다.
 
 **안전 규칙.** 자세한 이유는 [넣지 말 것](docs/AI-프롬프트.md#넣기-전에-ai에-넣지-말-것)에 있습니다.
 
