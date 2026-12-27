@@ -102,7 +102,7 @@ def norm(s):
 
 def has(n, art):
     """수치 n 이 조문에 있나. 끝자리만 맞는 것은 없는 것으로 본다(16개월 속 6개월, 1만5천원 속 5천원)."""
-    return re.search(r"(?<![\d만])" + re.escape(norm(n)), norm(art)) is not None
+    return re.search(r"(?<!\d)(?<!\d만)" + re.escape(norm(n)), norm(art)) is not None
 
 
 # 모든 마크다운 링크. 판례로 볼지는 check_precedents 에서 고른다.

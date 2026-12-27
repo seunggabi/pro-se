@@ -428,7 +428,7 @@ def self_test():
                         ("형사소송법 제59조의2", []), ("민사소송규칙 §73의3", []), ("2025년3월 판결", [])):
         assert verify_citations.CASENO.findall(label) == want, label
     for n, art, want in (  # 끝자리만 맞는 수치를 맞다고 하지 않는지
-        ("5,000원", "1만5천원", False), ("6개월", "16개월", False), ("6,000원", "건당 6천원", True), ("6개월", "6월 이내", True),
+        ("5,000원", "1만5천원", False), ("6개월", "16개월", False), ("6,000원", "건당 6천원", True), ("6개월", "6월 이내", True), ("20일", "한 차례만 20일을", True),
     ):
         assert verify_citations.has(n, art) == want, (n, art)
     assert verify_citations.verified("# 설명\na.md | 민법 제1조 | 6개월, 1,000원 | 까닭") == {
