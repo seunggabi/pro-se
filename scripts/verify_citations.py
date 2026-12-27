@@ -100,6 +100,11 @@ def norm(s):
     return re.sub(r"(\d)만원", r"\g<1>0000원", s)
 
 
+def has(n, art):
+    """수치 n 이 조문에 있나. 끝자리만 맞는 것은 없는 것으로 본다(16개월 속 6개월, 1만5천원 속 5천원)."""
+    return re.search(r"(?<![\d만])" + re.escape(norm(n)), norm(art)) is not None
+
+
 # 모든 마크다운 링크. 판례로 볼지는 check_precedents 에서 고른다.
 PREC = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
 PREC_URL = re.compile(r"law\.go\.kr/(?:LSW/(?:prec|detc)InfoP\.do|판례/)")  # detc = 헌법재판소 결정
@@ -241,7 +246,7 @@ def main(args):
                 # 링크가 하나뿐인 줄만 수치를 대조한다. 여러 조문을 섞은 줄은 오탐이 많다.
                 if len(LINK.findall(line)) == 1:
                     plain = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
-                    bad = [n for n in NUM.findall(plain) if norm(n) not in norm(art)]
+                    bad = [n for n in NUM.findall(plain) if not has(n, art)]
                     if bad and (doc, f"{name} {jo}", frozenset(map(norm, bad))) not in done:
                         print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
                         check += 1
