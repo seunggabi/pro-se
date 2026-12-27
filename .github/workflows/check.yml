@@ -1,0 +1,38 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - run: python3 scripts/check_repo.py
+      - run: python3 scripts/check_draft.py --self-test
+
+      # 바뀐 md 만 law.go.kr 과 대조한다. 해외 러너는 접속이 막힐 수 있어 실패해도 PR 을 막지 않는다.
+      # PR 에서 HEAD 는 병합 커밋이라 HEAD^1 과 견주면 PR 의 변경만 나온다.
+      - name: verify citations in changed documents
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.md' | xargs -0 -r python3 scripts/verify_citations.py || {
+            echo "::warning::인용 대조가 실패했습니다. 이 단계의 로그를 보고 직접 확인해 주세요."
+            exit 1
+          }

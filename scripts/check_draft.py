@@ -3,6 +3,7 @@
   py scripts/check_draft.py 내서류.md
   py scripts/check_draft.py 내서류.txt --today 2026-12-25
   py scripts/check_draft.py - < 내서류.txt
+  py scripts/check_draft.py 내서류.md --facts 메모.txt   메모에 없는 금액과 날짜를 알린다
   py scripts/check_draft.py --self-test
 
 파일 하나에 서류 하나만 넣는다. 결과는 "멈춤"(꼭 고칠 것)과 "확인"(직접 볼 것)으로 나온다.
@@ -11,6 +12,8 @@
 개인정보가 새지 않게 초안의 글자는 출력하지 않고 줄 번호만 알린다.
 """
 import argparse
+import contextlib
+import io
 import re
 import sys
 import unicodedata
@@ -34,6 +37,15 @@ AMOUNTS = [re.compile(rf"{HAN}[ \t]*\([ \t]*{DIGIT}[ \t]*\)"),
 EXHIBIT = re.compile(r"(?<![가-힣])([갑을병])\s*제?\s*(\d+(?:\s*,\s*\d+)*)\s*호증(?:\s*의\s*(\d+))?")
 RANGE = re.compile(r"([갑을병])\s*제?\s*(\d+)\s*호증\s*(?:내지|부터|~)\s*[갑을병]?\s*제?\s*(\d+)\s*호증")
 
+TOKEN = r"(?:\d[\d,]*(?:\.\d+)?|[일이삼사오육칠팔구십백천만억조])"
+MONEY = re.compile(rf"(?<![\d,.몇수])(?!(?<=[가-힣])(?<!금)[일이삼사오육칠팔구십백천만억조])({TOKEN}(?:[ ]?{TOKEN})*)[ \t]*(원(?![고룸칙인]))?")
+MONTH_DAY = re.compile(r"(?<!\d)(\d{1,2})[ \t]*월[ \t]*(\d{1,2})[ \t]*일")
+# "인지"는 수수료 뜻일 때만. "인지하지 못한", "인지 없이"는 사실 이야기다
+FEE = re.compile(r"송달료|수수료|(?<![가-힣])인지(?![하한할했해])(?!\s*(?:없|못|상태))")
+# 선고가 있거나 사건번호(98다59118)가 있는 줄. "101동1203호", "10시30분"은 아니다
+CASE = re.compile(r"선고|\d{2,4}(?:가단|가합|가소|드단|드합|고단|고합|고정|다카|도합|헌가|헌바|헌마|차전|도|다|므|두|누|마|그|모|스|후|허|나|노|르)\d{2,}")
+TOTAL = re.compile(r"(?:총)?(?:합계|총계|총액|계)(?:\(.*\))?")
+
 # (단계, 찾을 모양, 안내). 한 줄씩 본다. 인용문 속 말은 빼고 보는 것은 QUIET 에 둔다.
 SIMPLE = [
     (STOP, r"[○〇◯]{2,}|_{2,}|\[(?!별지|도로명주소)|[갑을]\s*제\s*호증", "아직 채우지 않은 자리가 있습니다. 채우거나 필요 없으면 지워 주세요."),
@@ -47,6 +59,9 @@ QUIET = [
      "욕설이나 깎아내리는 말이 있습니다. 상대가 한 말이면 따옴표로 묶고, 내 표현이면 있었던 일로 바꿔 주세요."),
     (LOOK, r"(?:것|거)\s?같(?:습니다|아요|다|음)|(?<![가-힣])아마도?(?![가-힣])|듯\s?(?:합니다|싶)|[을일할될갈올줄]지도 모[르릅]",
      "추측하는 말이 있습니다. 직접 겪은 일과 짐작을 나누고, 짐작이면 근거를 함께 적어 주세요."),
+    (LOOK, r"한\s?번도|(?<![가-힣])처음\s?(?:입니다|이다|이었|임(?![가-힣]))|전혀\s[^.\n]{0,15}없"
+           r"|(?:(?:(?<![가-힣])|(?<=[은한본준간온던난낸]))(?:적|일)|(?<![가-힣])사실)(?:이|은|도)?\s?없(?:다(?![는고면])|습니다|었|음|어요)|(?:받은|갚은)\s(?:것|돈)(?:은|이|도)?\s?없",
+     "단정하는 말이 있습니다. 언제부터 언제까지 직접 확인한 것인지 보고, 모르면 \"기억나지 않는다\"나 \"확인하지 못했다\"로 적어 주세요."),
 ]
 
 
@@ -95,7 +110,89 @@ def real_date(y, m, d):
         return None
 
 
-def check(text, today):
+def money(s):
+    """"300만", "1억 2천만", "1.5억", "3,000,000" -> 원. 읽지 못하면 None."""
+    if m := re.fullmatch(r"(\d+\.\d+) ?([만억])", s):
+        return round(float(m[1]) * (10 ** 4 if m[2] == "만" else 10 ** 8))
+    return None if "." in s else won(s)
+
+
+def amounts(line, memo=False):
+    """줄에 적힌 금액들. 앞말이 붙었을 수 있어 하나마다 뒤쪽 후보까지 묶어 준다."""
+    for m in MONEY.finditer(line):
+        words = m[1].split()
+        # "1억 2천만"의 "2천만"처럼 앞의 큰 단위를 뗀 값은 후보가 아니다
+        found = {v for j in range(len(words)) if not re.search("[십백천만억조]", "".join(words[:j]))
+                 and (v := money("".join(words[j:]))) is not None}
+        big = re.search("[만억]", m[1])
+        # 메모는 "300만", "3000000" 처럼 "원" 없이 적어도 받는다
+        if found and ((m[2] and (big or re.search(r"\d", m[1]))) or memo and (big or max(found) >= 1000)):
+            yield found
+
+
+def memo_values(facts):
+    facts = unicodedata.normalize("NFC", facts)
+    money_set = {v for line in facts.split("\n") for found in amounts(line, True) for v in found}
+    short = re.findall(r"(?<![\d.])(\d\d)\.[ \t]?(\d{1,2})\.[ \t]?(\d{1,2})(?!\d)", facts)
+    days = {d for g in DATE.findall(facts) if (d := real_date(*g))} | {d for y, m, x in short if (d := real_date("20" + y, m, x))}
+    # ponytail: 해를 안 적은 메모 날짜는 월과 일만 견준다. "어제", "지난달" 같은 말은 읽지 못한다
+    loose = MONTH_DAY.findall(facts) + re.findall(r"(?<![\d/.])(\d{1,2})/(\d{1,2})(?![\d/])", facts)
+    return money_set, days, {(int(m), int(d)) for m, d in loose}
+
+
+def unsaid(line, memo):
+    """메모에 없는 (금액들, 날짜들)"""
+    money_set, days, loose = memo
+    line = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
+    new_money = set()
+    # 법의 기준 금액("3,000만원 이하")과 접수 비용, 0원은 내 사실이 아니다
+    if not FEE.search(line):
+        for found in amounts(re.sub(rf"{TOKEN}(?:[ ]?{TOKEN})*[ \t]*원[ \t]*(?=이하|이상|미만|초과)", "", line)):
+            if not found & money_set and max(found):
+                new_money.add(max(found))
+    month_days = loose | {(d.month, d.day) for d in days}
+    new_days = {d for g in DATE.findall(line) if (d := real_date(*g)) and d not in days and (d.month, d.day) not in loose}
+    new_days |= {(int(m), int(d)) for m, d in MONTH_DAY.findall(DATE.sub("", line))} - month_days
+    # 판결 선고일은 내 사실이 아니다
+    if CASE.search(line):
+        new_days = set()
+    return new_money, new_days
+
+
+def bad_sums(lines):
+    """합계 줄의 값이 위 줄들을 더한 값과 다른 줄 번호. 숫자가 아닌 칸이 섞인 열은 보지 않는다."""
+    def num(cell):
+        m = re.fullmatch(r"금?((?:\d[\d,.]*[십백천만억조]*)+|[일이삼사오육칠팔구십백천만억조]+)원?", re.sub(r"[\s*]", "", cell))
+        return money(m[1]) if m and re.search(r"[\d만억]", m[1]) else None
+
+    def first(cells):
+        return re.sub(r"[\s*]", "", next((c for c in cells if c), ""))
+
+    out, rows = [], []
+    for i, line in enumerate(lines + [""]):
+        if not line.lstrip().startswith("|"):
+            rows = []
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not TOTAL.fullmatch(first(cells)):
+            rows.append(cells)
+            continue
+        body = rows[2:]  # 제목 줄과 구분 줄을 뺀다
+        if any(TOTAL.fullmatch(first(r)) or re.search("소계|합계|총계", "".join(r)) for r in body):
+            continue  # 중간 합계가 있으면 두 번 더하게 된다
+        for j, cell in enumerate(cells):
+            if rows and j < len(rows[0]) and re.search("누계|누적|잔액|잔고", rows[0][j]):
+                continue  # 더해 가는 열이 아니다
+            total = num(re.sub(r"^\D*(?=\d[\d,.십백천만억 ]*원)", "", cell))  # "보낸 돈 1,000원"
+            column = [r[j] for r in body if j < len(r) and r[j] not in ("", "-")]
+            values = [num(c) for c in column]
+            if total is not None and values and None not in values and sum(values) != total:
+                out.append(i + 1)
+        rows.append(cells)
+    return out
+
+
+def check(text, today, facts=None):
     """(서류 이름, [(단계, 줄 번호 또는 0, 안내)])"""
     text = unicodedata.normalize("NFC", text).replace("\r\n", "\n")
     lines = text.split("\n")
@@ -105,12 +202,20 @@ def check(text, today):
     kind = next((m[1] for t in tight if (m := re.fullmatch(r"(소장|고소장|지급명령신청서)(?:\(.*\))?", t))), None)
     unquoted = QUOTE.sub(lambda m: "\n" * m[0].count("\n"), text).split("\n")
     dated = [i for i, t in enumerate(tight) if DATED.match(t)]
+    memo = None if facts is None else memo_values(facts)
+    told = [set(), set()]  # 같은 값은 처음 나온 줄만 알린다
+    out += [(LOOK, n, "합계가 위 줄들을 더한 값과 다릅니다. 다시 계산해 주세요.") for n in bad_sums(lines)]
 
     for i, s in enumerate(lines):
         before = " ".join(lines[max(0, i - 1):i]).rstrip() + " "
         no_link = re.sub(r"\[[^\]]*\]\([^)]*\)", "", s)
         out += [(lv, i + 1, msg) for lv, pat, msg in SIMPLE if re.search(pat, no_link)]
         out += [(lv, i + 1, msg) for lv, pat, msg in QUIET if re.search(pat, unquoted[i])]
+        if memo and i not in dated:
+            for what, new, seen in zip(("액수", "날짜"), unsaid(s, memo), told):
+                if new - seen:
+                    seen |= new
+                    out.append((LOOK, i + 1, f"사실 메모에 없는 {what}가 있습니다. 직접 말한 것인지, 계산했다면 맞는지 확인해 주세요."))
         for y, m, d, c in RRN.findall(s):
             if "법인" not in s and real_date(("19" if c in "1256" else "20") + y, m, d):
                 out.append((LOOK, i + 1, "주민등록번호로 보이는 숫자가 있습니다. 서류에 꼭 필요한 칸인지 보고, AI나 남에게 보여 줄 파일에서는 지워 주세요."))
@@ -273,6 +378,43 @@ def self_test():
         hit(old, "", STOP, word, crime)
     order = GOOD.replace("소  장\n", "지급명령신청서\n").replace("원고", "채권자").replace("피고", "채무자").replace("입 증 방 법", "")
     assert check(order, today) == ("지급명령신청서", []), check(order, today)
+    memo = "3월 10일에 삼백만 원 빌려줌. 변제기 27.3.31. 월 2천만, 계좌 1234"
+    assert check(GOOD, today, memo) == ("소장", []), check(GOOD, today, memo)
+    for said in ("2026-03-10, 2027-03-31, 3000000원, 20,000,000원", "3/10, 2027년 3월 31일, 300만원, 0.2억"):
+        assert check(GOOD, today, said) == ("소장", []), check(GOOD, today, said)
+    got = check(GOOD.replace("돈을 빌려주었습니다", "4월 2일에 5만원을 더 빌려주었습니다"), today, memo)
+    assert [(n, msg.split()[3]) for _, n, msg in got[1]] == [(8, "액수가"), (8, "날짜가")], got
+    text = report(*got)
+    assert "4월" not in text and "5만" not in text
+
+    for line, want in (("누구인지 모르지만 5만원을 보냈습니다", ({50000}, set())), ("12월25일에 만났습니다", (set(), {(12, 25)})),
+                       ("2026년11월13일에 만났습니다", (set(), {date(2026, 11, 13)})), ("소장 인지 5,000원, 98다59118 2000. 1. 1.", (set(), set()))):
+        assert unsaid(line, memo_values("")) == want, (line, unsaid(line, memo_values("")))
+    for line in ("2천만원", "10시30분 2026. 3. 1.", "14시05분에 2026. 3. 1.", "101동1203호 2026. 3. 1.",
+                 "인지하지 못한 채 700만원", "인지 없이 500만원"):
+        assert any(unsaid(line, memo_values("1억 2천만원"))), line
+    assert unsaid("인지대 5,000원, 인지 1,000원", memo_values("")) == (set(), set())
+    money_table = ["| 구분 | 금액 | 누계 |", "|---|---|---|", "| a | 100만원 | 100만원 |", "| b | 200만원 | 300만원 |", "| 총액 | 400만원 | 300만원 |"]
+    assert bad_sums(money_table) == [5] and bad_sums([r.replace("400만원", "300만원") for r in money_table]) == []
+
+    assert bad_sums("| 항목 | 금액 |\n|---|---|\n| 근속 | 610일 |\n| 퇴직금 | 100원 |\n| 합계 | 100원 |".split("\n")) == []
+
+    import verify_citations  # 버린 인자를 "없음 0건"으로 넘기지 않는지. 접속하지 않는다
+    for args in (["없는파일.md"], ["--help"], ["scripts/law.py", "--since", "2026-12-25"]):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            assert verify_citations.main(args) == 2, args
+
+    for new in ("그런 사실이 없습니다", "받은 적 없어요", "돈을 받은 적이 없습니다"):
+        hit("돈을 빌려주었습니다", new, LOOK, "단정하는 말")
+    for new in ("증거가 없습니다", "처음부터 빌려주었습니다", "통일이 없습니다", "내일이 없습니다"):
+        assert not any("단정" in msg for _, _, msg in check(GOOD.replace("돈을 빌려주었습니다", new), today)[1]), new
+
+    table = "| 날짜 | 금액 |\n|---|---|\n| 1일 | 1,000원 |\n| 2일 | 2,000원 |\n| **합계** | **3,000원** |\n"
+    assert bad_sums(table.split("\n")) == []
+    assert bad_sums(table.replace("**3,000원**", "보낸 돈 4,000원").split("\n")) == [5]
+    assert bad_sums(table.replace("2,000원", "[ ]원").split("\n")) == []
+    hit("2026. 12. 28.\n", table.replace("3,000원", "4,000원") + "2026. 12. 28.\n", LOOK, "합계")
+    hit("돈을 빌려주었습니다", "한 번도 갚지 않았습니다", LOOK, "단정하는 말")
     print("자체 점검을 통과했습니다.")
 
 
@@ -282,6 +424,9 @@ def main():
     p = argparse.ArgumentParser(description="서류 초안의 형식을 점검합니다. " + LAST)
     p.add_argument("file", nargs="?", help="점검할 md 나 txt 파일. 표준입력은 -")
     p.add_argument("--today", type=date.fromisoformat, default=date.today(), help="오늘 날짜(예: 2026-12-25)")
+    p.add_argument("--facts", metavar="메모", help="내가 적은 사실 메모(md, txt). 여기에 없는 금액과 날짜를 알립니다. "
+                   "원을 안 붙인 금액, 두 자리 연도 날짜, 수수료·인지·송달료 줄, 이하·이상 같은 기준 금액, "
+                   "선고일과 사건번호가 있는 줄의 날짜는 보지 않습니다")
     p.add_argument("--self-test", action="store_true", help="이 스크립트가 제대로 도는지 봅니다")
     a = p.parse_args()
     if a.self_test:
@@ -290,10 +435,11 @@ def main():
         p.error("점검할 파일을 적어 주세요")
     try:
         text = read(a.file)
+        facts = read(a.facts) if a.facts else None
     except (OSError, ValueError) as e:
         print(f"파일을 읽지 못했습니다: {e}", file=sys.stderr)
         return 2
-    kind, found = check(text, a.today)
+    kind, found = check(text, a.today, facts)
     print(report(kind, found))
     return 1 if any(lv == STOP for lv, _, _ in found) else 0
 
