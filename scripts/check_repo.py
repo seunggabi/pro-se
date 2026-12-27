@@ -8,7 +8,7 @@
 600줄이 넘는 문서와 500자가 넘는 줄(examples 제외),
 "법률 자문이 아닙니다" 문구가 없는 문서,
 _config.yml 에 검색 제목이 없는 사례와 없는 파일을 가리키는 줄,
-표 앞에 빈 줄이 없는 곳(웹페이지에서 표가 글자로 보인다).
+표 앞이나 뒤에 빈 줄이 없는 곳(웹페이지에서 표가 글자로 보인다).
 문제가 있으면 종료 코드 1.
 조문·판례 인용은 verify_citations.py 가 따로 검사한다.
 """
@@ -75,14 +75,18 @@ def main():
                 if f"| **{k}" not in text[f]:
                     bad.append(f"급하면 표에 '{k}' 칸 없음: {f}")
     config = open("_config.yml", encoding="utf-8").read()
-    titled = set(re.findall(r'path: "([^"]+)"\}, values: \{title:', config))
+    titled = set(re.findall(r'^ *- .*path: "([^"]+)"\}, values: \{title:', config, re.M))
     bad += [f"_config.yml 이 없는 파일을 가리킴: {f}" for f in sorted(titled - set(files))]
     bad += [f"_config.yml 에 검색 제목 없음: {f}" for f in files if f.startswith("cases/") and f not in titled]
     for f in files:
-        body = FENCE.sub(lambda m: re.sub(r"[^\n]", "", m.group()), text[f]).split("\n")
+        body = FENCE.sub(lambda m: re.sub(r"[^\n]+", "x", m.group()), text[f]).split("\n")
         for i in range(2, len(body)):
-            if re.match(r"\s*\|[\s:|-]+\|\s*$", body[i]) and body[i - 1].lstrip().startswith("|") and body[i - 2].strip():
-                bad.append(f"표 앞에 빈 줄 없음: {f}:{i}")
+            if "-" in body[i] and re.match(r"\s*\|[\s:|-]+\|\s*$", body[i]) and body[i - 1].lstrip().startswith("|"):
+                end = i
+                while end < len(body) and body[end].lstrip().startswith("|"):
+                    end += 1
+                if body[i - 2].strip() or (end < len(body) and body[end].strip()):
+                    bad.append(f"표 앞이나 뒤에 빈 줄 없음: {f}:{i}")
     print("\n".join(bad))
     print(f"문서 {len(files)}개, 문제 {len(bad)}건")
     return 1 if bad else 0

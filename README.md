@@ -39,7 +39,7 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 
 | 쓰는 앱 | 시작하는 법 (공식 안내를 2026-12-28에 확인) |
 |---|---|
-| Claude | 입력창의 "+"에서 웹 검색을 켜고 붙여 넣습니다. 켜야 주소를 엽니다. 아이폰은 설정의 Capabilities(기능)에서 켭니다. 켜는 단추가 없는 새 화면이면 그대로 붙여 넣습니다([안내](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search)) |
+| Claude | 입력창의 "+"에서 웹 검색을 켜고 붙여 넣습니다. 켜야 주소를 엽니다. 아이폰은 설정의 Capabilities(기능)에서 켭니다. 안드로이드는 "+"에 없으면 "More(더보기)"를 누릅니다. 켜는 단추가 없는 새 화면이면 그대로 붙여 넣습니다([안내](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search)) |
 | ChatGPT | 그대로 붙여 넣습니다. "+"에서 웹 검색을 고를 수도 있습니다. 붙여 넣은 주소를 여는지는 **확인 필요**([웹 검색 안내](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt)에 없음). 무료는 파일을 하루 3개까지 올립니다([안내](https://help.openai.com/en/articles/8555545-file-uploads-faq)) |
 | Gemini | 그대로 붙여 넣습니다. 주소를 여는지는 **확인 필요**(공식 안내를 찾지 못함). 파일은 올릴 수 있습니다([안내](https://support.google.com/gemini/answer/14903178?hl=en)) |
 | Claude Code | [한 줄로 설치](#ai와-함께-쓰기)하고 내 상황을 말합니다 |

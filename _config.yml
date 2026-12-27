@@ -17,7 +17,7 @@ exclude: [scripts, skills, hooks, .claude-plugin, AGENTS.md]
 # 설명에는 금액·기한 숫자와 결과를 약속하는 말을 넣지 않는다.
 defaults:
   # 사례: 행정
-  - {scope: {path: "cases/admin/산재-불승인.md"}, values: {title: "산재 불승인 불복: 심사청구와 행정소송", description: "산재 신청이 불승인됐을 때 다투는 법. 쟁점, 판례, 낼 곳, 증거, 기한을 정리했습니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "cases/admin/산재-불승인.md"}, values: {title: "산재 불승인 불복: 심사청구·재심사청구와 기한", description: "산재 신청이 불승인됐을 때 다투는 법. 쟁점, 판례, 낼 곳, 증거, 기한을 정리했습니다. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/admin/영업정지.md"}, values: {title: "음식점 영업정지 구제: 청소년 주류 판매", description: "청소년에게 술을 팔았다는 이유로 영업정지를 앞둔 사장님용. 쟁점, 판례, 낼 곳, 증거, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/admin/운전면허-취소-정지.md"}, values: {title: "음주운전 면허취소·정지 구제와 행정심판", description: "음주운전 면허취소·정지를 받은 운전자용. 구제를 다투는 쟁점, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/admin/학교폭력-가해학생으로-지목.md"}, values: {title: "학교폭력 가해학생으로 지목됐을 때 대응", description: "아이가 학폭 가해학생으로 지목된 보호자용. 학폭위 조치를 다투는 절차, 낼 곳, 증거, 기한. 법률 자문이 아닙니다."}}
