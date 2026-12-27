@@ -160,7 +160,7 @@ def check_precedents(path, no, line, done):
 def documents(args):
     """(대조할 md, 버린 인자). 인자가 없으면 저장소 전체. 없는 파일, 저장소 밖, md 아닌 것은 버린다."""
     if not args:
-        return sorted(p for p in ROOT.rglob("*.md") if ".bundle" not in p.parts), []  # .bundle: bundle.py 결과물
+        return sorted(p for p in ROOT.rglob("*.md") if ".bundle" not in p.relative_to(ROOT).parts), []  # .bundle: bundle.py 결과물
     paths, skipped = [], []
     for a in args:
         p = pathlib.Path(a).resolve()
