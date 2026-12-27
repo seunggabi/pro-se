@@ -36,7 +36,7 @@ EXHIBIT = re.compile(r"(?<![가-힣])([갑을병])\s*제?\s*(\d+(?:\s*,\s*\d+)*)
 RANGE = re.compile(r"([갑을병])\s*제?\s*(\d+)\s*호증\s*(?:내지|부터|~)\s*[갑을병]?\s*제?\s*(\d+)\s*호증")
 
 TOKEN = r"(?:\d[\d,]*(?:\.\d+)?|[일이삼사오육칠팔구십백천만억조])"
-MONEY = re.compile(rf"(?<![\d,.몇수])({TOKEN}(?:[ ]?{TOKEN})*)[ \t]*(원(?![고룸칙인]))?")
+MONEY = re.compile(rf"(?<![\d,.몇수])(?!(?<=[가-힣])(?<!금)[일이삼사오육칠팔구십백천만억조])({TOKEN}(?:[ ]?{TOKEN})*)[ \t]*(원(?![고룸칙인]))?")
 MONTH_DAY = re.compile(r"(?<!\d)(\d{1,2})[ \t]*월[ \t]*(\d{1,2})[ \t]*일")
 TOTAL = re.compile(r"(?:총)?(?:합계|총계|계)(?:\(.*\))?")
 
@@ -138,7 +138,7 @@ def unsaid(line, memo):
     line = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
     new_money = set()
     # 법의 기준 금액("3,000만원 이하")과 접수 비용, 0원은 내 사실이 아니다
-    if not re.search("인지|송달료|수수료", line):
+    if not re.search("(?<![가-힣])인지|인지(?:대|액|료)|송달료|수수료", line):
         for found in amounts(re.sub(rf"{TOKEN}(?:[ ]?{TOKEN})*[ \t]*원[ \t]*(?=이하|이상|미만|초과)", "", line)):
             if not found & money_set and max(found):
                 new_money.add(max(found))
@@ -146,7 +146,7 @@ def unsaid(line, memo):
     new_days = {d for g in DATE.findall(line) if (d := real_date(*g)) and d not in days and (d.month, d.day) not in loose}
     new_days |= {(int(m), int(d)) for m, d in MONTH_DAY.findall(DATE.sub("", line))} - month_days
     # 판결 선고일은 내 사실이 아니다
-    if re.search(r"선고|\d{2,4}[가-힣]{1,3}\d{2,}", line):
+    if re.search(r"선고|\d{2,4}(?![년월일만])[가-힣]{1,3}\d{2,}", line):
         new_days = set()
     return new_money, new_days
 
@@ -374,6 +374,13 @@ def self_test():
     assert [(n, msg.split()[3]) for _, n, msg in got[1]] == [(8, "액수가"), (8, "날짜가")], got
     text = report(*got)
     assert "4월" not in text and "5만" not in text
+
+    for line, want in (("누구인지 모르지만 5만원을 보냈습니다", ({50000}, set())), ("12월25일에 만났습니다", (set(), {(12, 25)})),
+                       ("2026년11월13일에 만났습니다", (set(), {date(2026, 11, 13)})), ("소장 인지 5,000원, 98다59118 2000. 1. 1.", (set(), set()))):
+        assert unsaid(line, memo_values("")) == want, (line, unsaid(line, memo_values("")))
+    hit("돈을 빌려주었습니다", "돈을 받은 적이 없습니다", LOOK, "단정하는 말")
+    for new in ("증거가 없습니다", "처음부터 빌려주었습니다"):
+        assert not any("단정" in msg for _, _, msg in check(GOOD.replace("돈을 빌려주었습니다", new), today)[1]), new
 
     table = "| 날짜 | 금액 |\n|---|---|\n| 1일 | 1,000원 |\n| 2일 | 2,000원 |\n| **합계** | **3,000원** |\n"
     assert bad_sums(table.split("\n")) == []
