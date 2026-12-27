@@ -53,13 +53,13 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 
 | 분야 | 사례 | 다루는 것 |
 |---|---|---|
-| 형사 | 22개 | 사기, 폭행, 명예훼손, 스토킹 등의 고소. 고소당했을 때, 약식명령, 불송치 불복 |
-| 민사·가사 | 22개 | 빌려준 돈, 보증금, 임금, 손해배상, 이혼, 상속, 개인회생·파산. 소장부터 강제집행까지 |
+| 형사 | 23개 | 사기, 폭행, 명예훼손, 스토킹 등의 고소. 고소당했을 때, 약식명령, 불송치 불복 |
+| 민사·가사 | 23개 | 빌려준 돈, 보증금, 경매 배당, 임금, 손해배상, 이혼, 상속, 개인회생·파산. 소장부터 강제집행까지 |
 | 행정 | 1개 | 음주운전으로 받은 면허 취소·정지와 행정심판 |
 
 서식 예시는 74개입니다. 문서에 인용한 조문 약 5,000곳과 판례 약 1,000곳은 스크립트로 law.go.kr과 대조합니다([검증 방법](#검증-방법)).
 
-**아직 부족하거나 없는 분야:** 학교폭력, 산재·보험금, 소상공인 계약 분쟁, 상속재산분할, 쌍방폭행, 경매·배당, 영업정지. [할 일 목록](https://github.com/seunggabi/self-lawsuit-kr/issues)에 있습니다. 행정소송, 세금, 특허의 절차는 다루지 않습니다.
+**아직 부족하거나 없는 분야:** 학교폭력, 산재·보험금, 소상공인 계약 분쟁, 상속재산분할, 영업정지. [할 일 목록](https://github.com/seunggabi/self-lawsuit-kr/issues)에 있습니다. 행정소송, 세금, 특허의 절차는 다루지 않습니다.
 
 ### 평가 점수
 
@@ -233,11 +233,12 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 - 말과 글: [명예훼손](cases/criminal/명예훼손.md), [모욕](cases/criminal/모욕.md), [업무방해](cases/criminal/업무방해.md), [계정도용·사칭](cases/criminal/계정도용-사칭.md)
 - 신체와 안전: [폭행·상해](cases/criminal/폭행-상해.md), [협박·공갈](cases/criminal/협박-공갈.md), [스토킹](cases/criminal/스토킹.md), [가정폭력](cases/criminal/가정폭력.md), [강제추행](cases/criminal/강제추행.md), [불법촬영·유포](cases/criminal/불법촬영-유포.md)
 - 물건과 집: [절도](cases/criminal/절도.md), [재물손괴](cases/criminal/재물손괴.md), [주거침입](cases/criminal/주거침입.md)
+- 고소당한 사람: [폭행·상해로 고소당했다](cases/criminal/폭행-상해-피의자.md)(쌍방 폭행, 정당방위)
 - 교통: [교통사고·뺑소니](cases/criminal/교통사고-뺑소니.md)(피해자), [음주운전으로 조사받을 때](cases/criminal/음주운전-피의자.md)(피의자·피고인)
 
 민사
 
-- 받을 돈: [대여금](cases/civil/대여금.md), [용역·물품대금](cases/civil/용역-물품대금.md), [임금·퇴직금](cases/civil/임금-퇴직금.md), [임대차보증금](cases/civil/임대차보증금.md), [착오송금](cases/civil/착오송금-부당이득.md), [동업 정산](cases/civil/동업-정산.md)
+- 받을 돈: [대여금](cases/civil/대여금.md), [용역·물품대금](cases/civil/용역-물품대금.md), [임금·퇴직금](cases/civil/임금-퇴직금.md), [임대차보증금](cases/civil/임대차보증금.md), [전셋집이 경매에 넘어갔을 때(세입자)](cases/civil/경매-배당-세입자.md), [착오송금](cases/civil/착오송금-부당이득.md), [동업 정산](cases/civil/동업-정산.md)
 - 계약: [계약금·해약금](cases/civil/계약금-해약금.md)([받은 쪽이 해제할 때](cases/civil/계약금-해약금.md#받은-쪽이-해제하려면-배액을-내놓아야-합니다)), [중고거래 환불](cases/civil/중고거래-환불.md), [소비자 환불](cases/civil/소비자-환불.md)
 - 손해배상: [폭행 위자료](cases/civil/폭행-위자료.md)([위자료 금액을 정하는 법](cases/civil/폭행-위자료.md#위자료-금액을-정하는-법)), [명예훼손 위자료](cases/civil/명예훼손-위자료.md), [교통사고](cases/civil/교통사고.md), [의료사고](cases/civil/의료사고.md), [부정행위 위자료](cases/civil/부정행위-위자료.md)
 - 집과 이웃: [건물명도](cases/civil/건물명도.md)([해지 뒤 돈의 이름](cases/civil/건물명도.md#돈의-이름)), [층간소음](cases/civil/층간소음.md), [누수·하자](cases/civil/누수-하자.md)
@@ -255,9 +256,11 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 - 고소장: [공통](templates/고소장-예시.md), [사기](templates/고소장-사기-예시.md), [횡령](templates/고소장-횡령-예시.md), [명예훼손·모욕](templates/고소장-명예훼손-모욕-예시.md), [폭행·상해](templates/고소장-폭행-상해-예시.md), [협박·공갈](templates/고소장-협박-공갈-예시.md)
 - 고소장(이어서): [스토킹](templates/고소장-스토킹-예시.md), [성범죄](templates/고소장-성범죄-예시.md), [절도](templates/고소장-절도-예시.md), [계정도용](templates/고소장-계정도용-예시.md), [교통사고·뺑소니](templates/고소장-교통사고-뺑소니-예시.md), [배임](templates/고소장-배임-예시.md), [주거침입·재물손괴](templates/고소장-주거침입-재물손괴-예시.md)
 - 형사 진행: [진술서](templates/진술서-예시.md), [불송치 이의신청서](templates/불송치-이의신청서-예시.md), [항고장](templates/항고장-예시.md), [재정신청서](templates/재정신청서-예시.md), [피해자 의견서](templates/피해자-의견서-예시.md), [배상명령신청서](templates/배상명령신청서-예시.md), [피해자보호명령 청구서](templates/피해자보호명령-청구서-예시.md)
+- 수사받는 사람: [피의자 의견서](templates/피의자-의견서-예시.md)
 - 형사 재판: [정식재판청구서](templates/정식재판청구서-예시.md), [국선변호인 선정청구서](templates/국선변호인-선정청구서-예시.md), [형사 항소장](templates/형사-항소장-예시.md), [피고인 의견서](templates/피고인-의견서-예시.md)([조회만 먼저 신청할 때](templates/피고인-의견서-예시.md#조회만-먼저-신청할-때의-문장), [형사 증거보전청구서](templates/피고인-의견서-예시.md#함께-쓰는-서식-형사-증거보전청구서) 포함), [양형자료 목록](templates/양형자료-목록-예시.md), [합의서·처벌불원서·고소취소장](templates/합의서-처벌불원서-예시.md)
 - 형사 재판(이어서): [형사 사실조회신청서](templates/형사-사실조회신청서-예시.md), [반성문·탄원서](templates/반성문-탄원서-예시.md)(혐의를 인정할 때만)
-- 소장: [공통](templates/소장-예시.md), [대여금](templates/소장-대여금-예시.md), [매매대금·해제](templates/소장-매매대금-해제-예시.md), [보증금](templates/소장-보증금-예시.md), [건물인도](templates/소장-건물인도-예시.md), [손해배상](templates/소장-손해배상-예시.md), [임금](templates/소장-임금-예시.md), [청구이의·제3자이의](templates/소장-청구이의-예시.md), [추심금](templates/소장-추심금-예시.md)
+- 소장: [공통](templates/소장-예시.md), [대여금](templates/소장-대여금-예시.md), [매매대금·해제](templates/소장-매매대금-해제-예시.md), [보증금](templates/소장-보증금-예시.md), [배당이의](templates/소장-배당이의-예시.md), [건물인도](templates/소장-건물인도-예시.md), [손해배상](templates/소장-손해배상-예시.md), [임금](templates/소장-임금-예시.md), [청구이의·제3자이의](templates/소장-청구이의-예시.md), [추심금](templates/소장-추심금-예시.md)
+- 경매: [배당요구신청서](templates/배당요구신청서-예시.md)
 - 가정법원: [이혼·재산분할·양육비 소장](templates/소장-이혼-재산분할-예시.md)(재산명시·사전처분 신청 문구 포함), [상속포기·한정승인 신고서](templates/상속포기-한정승인-신고서-예시.md)
 - 가정법원(이어서): [이혼조정신청서](templates/이혼조정신청서-예시.md), [재산분할 재산목록](templates/재산분할-재산목록-예시.md), [사전처분신청서](templates/사전처분신청서-예시.md), [양육비 이행명령신청서](templates/양육비-이행명령신청서-예시.md)
 - 직장: [부당해고 구제신청서](templates/부당해고-구제신청서-예시.md)(노동위원회), [임금체불 진정서](templates/임금체불-진정서-예시.md)(노동청)
