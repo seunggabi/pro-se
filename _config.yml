@@ -37,7 +37,7 @@ defaults:
   - {scope: {path: "cases/civil/명예훼손-위자료.md"}, values: {title: "명예훼손 위자료 청구 소송", description: "명예훼손 피해에 대한 위자료를 민사로 청구할 때의 쟁점, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/civil/보험금-청구.md"}, values: {title: "보험금 지급 거절·삭감에 대응하기", description: "보험사가 보험금을 안 주거나 깎았을 때의 쟁점, 판례, 낼 곳, 증거, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/civil/부당해고.md"}, values: {title: "부당해고 구제신청과 해고예고수당", description: "갑자기 해고됐을 때의 부당해고 구제신청과 해고예고수당. 쟁점, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
-  - {scope: {path: "cases/civil/부정행위-위자료.md"}, values: {title: "상간자 소송: 배우자 외도 상대방 위자료", description: "배우자의 부정행위 상대방에게 위자료를 청구하거나 청구받았을 때의 쟁점, 판례, 증거, 기한. 법률 자문이 아닙니다."}}
+  - {scope: {path: "cases/civil/부정행위-위자료.md"}, values: {title: "상간자 소송: 배우자 외도 상대방 위자료", description: "배우자의 부정행위 상대방에게 위자료를 청구할 때의 쟁점, 판례, 증거, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/civil/상가-권리금.md"}, values: {title: "상가 권리금 못 받게 됐을 때: 방해와 손해배상", description: "임대인이 새 임차인을 거절하거나 권리금 회수를 방해할 때의 쟁점, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/civil/상속-유류분.md"}, values: {title: "상속포기·한정승인과 유류분 청구", description: "빚 상속을 포기·한정승인하거나 유류분을 청구할 때의 쟁점, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/civil/상속재산분할.md"}, values: {title: "상속재산분할 심판: 협의가 안 될 때", description: "상속인끼리 재산 나누기 협의가 안 될 때의 쟁점, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
