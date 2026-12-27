@@ -32,6 +32,8 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 내 상황: 친구가 300만원을 빌려 가서 안 갚아요.
 ```
 
+**AI가 주소를 못 열면** [릴리스](https://github.com/seunggabi/self-lawsuit-kr/releases)에서 묶음(zip)을 받아 풀고, 내 상황의 파일 하나를 AI에 올리세요. 긴 파일은 AI가 다 못 읽을 수 있으니, 읽지 못한 부분이 있는지 물어보세요.
+
 **꼭 지킬 것 두 가지**
 
 1. **기한은 직접 확인하세요.** 7일이나 2주 안에 내야 하는 서류가 있고, 넘기면 되돌리기 어렵습니다. 통지서와 현재 법령을 보고 담당 기관에 물어보세요.
@@ -374,6 +376,8 @@ law.go.kr은 없는 조문 주소에도 정상 응답을 주므로, 링크가 �
 
 <!-- 웹페이지에서는 방문 기록이 다른 회사로 가지 않도록 그래프를 뺀다 {% comment %} -->
 [![스타 수 그래프](https://api.star-history.com/svg?repos=seunggabi/self-lawsuit-kr&type=Date)](https://star-history.com/#seunggabi/self-lawsuit-kr&Date)
+
+그래프는 외부 서비스 star-history.com이 만듭니다. GitHub 화면에서는 GitHub의 이미지 중계를 거치고, 그림을 누르면 그 누리집으로 이동합니다. 그 누리집의 이용약관과 개인정보 처리방침은 찾지 못했습니다(2026-12-28).
 <!-- {% endcomment %} -->
 
 ## 고치는 방법
@@ -384,7 +388,7 @@ law.go.kr은 없는 조문 주소에도 정상 응답을 주므로, 링크가 �
 ## 라이선스
 
 - 문서: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 만든 사람과 출처(© 2026 seunggabi, self-lawsuit-kr), 라이선스 링크, 고친 사실을 적으면 자유롭게 쓰고 고칠 수 있습니다. 기관에 내는 내 서류에는 적지 않아도 됩니다. 자세한 구분은 [LICENSE](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE)에 있습니다.
-- 코드(`scripts/`, `hooks/` 등): [MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE-CODE)
+- 코드(`scripts/`, `hooks/` 등): [MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/scripts/LICENSE)
 - 대상이 아닌 것: 법령, 고시, 판결문에서 옮긴 부분([저작권법 제7조](https://www.law.go.kr/법령/저작권법/제7조))과 공공기관 서식에서 옮긴 부분. 국가나 지방자치단체가 업무로 만들어 공표한 서식은 원칙적으로 허락 없이 쓸 수 있고 출처를 밝힙니다([제24조의2](https://www.law.go.kr/법령/저작권법/제24조의2), 예외 있음). 그 밖의 기관 서식은 각 기관의 이용 조건을 따르세요.
 - AI가 생성한 부분은 저작권으로 보호되지 않을 수 있습니다.
 
