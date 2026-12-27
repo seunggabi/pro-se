@@ -8,6 +8,7 @@ law.go.kr 은 없는 조문 주소에도 HTTP 200 을 준다. 그래서 링크�
    (안 나오면 CHECK: 사람이 읽어 볼 줄. 다른 조문의 수치를 같이 적은 줄도 걸린다)
 
 실행: py scripts/verify_citations.py   (저장소 루트에서, 표준 라이브러리만 사용)
+      py scripts/verify_citations.py cases/civil/파일.md ...   적은 md 만 대조
 """
 import html
 import pathlib
@@ -116,10 +117,18 @@ def check_precedents(path, no, line):
     return good, bad
 
 
-def main():
+def documents(args):
+    """대조할 md. 인자가 없으면 저장소 전체. 지운 파일과 md 가 아닌 것은 건너뛴다."""
+    if not args:
+        return sorted(ROOT.rglob("*.md"))
+    paths = (pathlib.Path(a).resolve() for a in args)
+    return [p for p in paths if p.suffix == ".md" and p.is_file() and p.is_relative_to(ROOT)]
+
+
+def main(args):
     missing = check = ok = 0
     prec_ok = 0
-    for path in sorted(ROOT.rglob("*.md")):
+    for path in documents(args):
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             g, b = check_precedents(path, no, line)
             prec_ok += g
@@ -153,4 +162,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
