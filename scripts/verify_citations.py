@@ -9,7 +9,9 @@ law.go.kr 은 없는 조문 주소에도 HTTP 200 을 준다. 그래서 링크�
 
 실행: py scripts/verify_citations.py   (저장소 루트에서, 표준 라이브러리만 사용)
       py scripts/verify_citations.py cases/civil/파일.md ...   적은 md 만 대조
+      py scripts/verify_citations.py --since 2026-12-25       기준일 뒤에 시행된 법령과 그 법령을 쓴 문서
 """
+import datetime
 import html
 import pathlib
 import re
@@ -125,7 +127,39 @@ def documents(args):
     return [p for p in paths if p.suffix == ".md" and p.is_file() and p.is_relative_to(ROOT)]
 
 
+def effective(text):
+    """법령 본문 머리의 "[시행 2026. 3. 17.]". 읽지 못하면 None."""
+    m = re.search(r"\[시행 (\d{4})\. ?(\d{1,2})\. ?(\d{1,2})\.\]", text[:500])
+    return datetime.date(*map(int, m.groups())) if m else None
+
+
+def since(day, paths):
+    """day 뒤에 시행된 현행 법령과 그 법령을 링크한 문서. 법령 단위라 인용한 조문이 그대로여도 나온다."""
+    used = {}
+    for path in paths:
+        for name, _ in LINK.findall(path.read_text(encoding="utf-8")):
+            used.setdefault(urllib.parse.unquote(name), set()).add(path.relative_to(ROOT).as_posix())
+    changed = unread = 0
+    for name, docs in sorted(used.items()):
+        ef = effective(law_text(name))
+        if ef and ef <= day:
+            continue
+        changed += bool(ef)
+        unread += not ef
+        print(f"{'CHANGED' if ef else 'UNREAD '} {name} {f'시행 {ef}' if ef else '시행일을 못 읽음'}")
+        print("".join(f"        {d}\n" for d in sorted(docs)), end="")
+    print(f"\n법령 {len(used)}개, {day} 뒤 시행 {changed}개, 시행일 못 읽음 {unread}개")
+    return 1 if unread else 0
+
+
 def main(args):
+    if args[:1] == ["--since"]:
+        try:
+            day = datetime.date.fromisoformat(args[1])
+        except (IndexError, ValueError):
+            print("--since 뒤에 기준일을 2026-12-25 꼴로 적어 주세요.")
+            return 2
+        return since(day, documents(args[2:]))
     missing = check = ok = 0
     prec_ok = 0
     for path in documents(args):
