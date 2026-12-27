@@ -33,7 +33,15 @@ jobs:
         timeout-minutes: 8
         shell: bash
         run: |
-          git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.md' | xargs -0 -r python3 scripts/verify_citations.py || {
-            echo "::warning::인용 대조가 실패했습니다. 이 단계의 로그를 보고 직접 확인해 주세요."
-            exit 1
-          }
+          git diff -z --name-only --diff-filter=d HEAD^1 HEAD -- '*.md' > "$RUNNER_TEMP/docs"
+          mapfile -d '' -t docs < "$RUNNER_TEMP/docs"
+          [ ${#docs[@]} -gt 0 ] || exit 0
+          code=0
+          timeout 7m python3 -u scripts/verify_citations.py "${docs[@]}" || code=$?
+          case $code in
+            0) ;;
+            3) echo "::warning::law.go.kr 접속이 막혀 인용을 대조하지 못했습니다. 내 컴퓨터에서 돌려 주세요." ;;
+            124) echo "::warning::인용 대조가 7분 안에 끝나지 않았습니다. 처음 접속은 됐습니다(FETCH-FAIL 줄이 있으면 도중에 막힌 것). 로그의 마지막 문서부터 내 컴퓨터에서 돌려 주세요." ;;
+            *) echo "::warning::인용 대조가 실패했습니다. 이 단계의 로그를 보고 직접 확인해 주세요." ;;
+          esac
+          exit $code

@@ -16,8 +16,10 @@ import contextlib
 import io
 import re
 import sys
+import tempfile
 import unicodedata
 from datetime import date
+from pathlib import Path
 
 LAST = "형식 점검일 뿐이며 접수나 결과를 보증하지 않습니다"
 STOP, LOOK = "멈춤", "확인"
@@ -44,7 +46,7 @@ MONTH_DAY = re.compile(r"(?<!\d)(\d{1,2})[ \t]*월[ \t]*(\d{1,2})[ \t]*일")
 FEE = re.compile(r"송달료|수수료|(?<![가-힣])인지(?![하한할했해])(?!\s*(?:없|못|상태))")
 # 선고가 있거나 사건번호(98다59118)가 있는 줄. "101동1203호", "10시30분"은 아니다
 # ponytail: 옛 차량 번호(70가1234)는 사건번호와 꼴이 같아 가르지 못한다. 그 줄의 날짜는 알리지 않는다
-CASE = re.compile(r"선고|(?<!\d)(?:(?:19|20)\d\d|[5-9]\d)(?![년월일만시분동층호])[가-힣]{1,3}\d+")
+CASE = re.compile(r"선고|(?<!\d)(?:(?:19|20)\d\d|[5-9]\d)(?![년월일만시분]|[동층호]\d)[가-힣]{1,4}\d+")
 TOTAL = re.compile(r"(?:총)?(?:합계|총계|총액|계)(?:\(.*\))?")
 
 # (단계, 찾을 모양, 안내). 한 줄씩 본다. 인용문 속 말은 빼고 보는 것은 QUIET 에 둔다.
@@ -395,7 +397,8 @@ def self_test():
                  "2026. 3. 3. 12나3456 차량", "123허4567 2026. 3. 3.",
                  "인지하지 못한 채 700만원", "인지 없이 500만원"):
         assert any(unsaid(line, memo_values("1억 2천만원"))), line
-    for line in ("2024카단1234", "2024타채100", "2024머123", "2019헌바1", "2024초기12", "2014다206983", "97다43468"):
+    for line in ("2024카단1234", "2024타채100", "2024머123", "2019헌바1", "2024초기12", "2014다206983", "97다43468",
+                 "2025무565", "2023구합202", "2024동버12", "2024준재가단12"):
         assert unsaid(line + " 2024. 3. 3.", memo_values("")) == (set(), set()), line
     assert unsaid("인지대 5,000원, 인지 1,000원", memo_values("")) == (set(), set())
     money_table = ["| 구분 | 금액 | 누계 |", "|---|---|---|", "| a | 100만원 | 100만원 |", "| b | 200만원 | 300만원 |", "| 총액 | 400만원 | 300만원 |"]
@@ -407,6 +410,53 @@ def self_test():
     for args in (["없는파일.md"], ["--help"], ["scripts/law.py", "--since", "2026-12-25"]):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             assert verify_citations.main(args) == 2, args
+
+    real, asked = verify_citations.fetch, []  # 접속이 막히면 한 번만 묻고 3 으로 끝나는지
+    for answer in (TimeoutError("timed out"), "차단 안내"):
+        def fake(url, data=None, timeout=40, answer=answer):
+            asked.append(url)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        verify_citations.fetch = fake
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert verify_citations.main([str(verify_citations.ROOT / "README.md")]) == 3, answer
+    verify_citations.fetch = real
+    assert len(asked) == 2
+    for label, want in (("대법원 2025. 9. 9. 자 2025무565 결정", ["2025무565"]), ("청주지방법원 2023구합202", ["2023구합202"]),
+                        ("2010다18829, 2019헌바1", ["2010다18829", "2019헌바1"]), ("대법원 2025. 9. 9. 자 결정", []),
+                        ("형사소송법 제59조의2", []), ("민사소송규칙 §73의3", []), ("2025년3월 판결", [])):
+        assert verify_citations.CASENO.findall(label) == want, label
+    for n, art, want in (  # 끝자리만 맞는 수치를 맞다고 하지 않는지
+        ("5,000원", "1만5천원", False), ("6개월", "16개월", False), ("6,000원", "건당 6천원", True), ("6개월", "6월 이내", True),
+    ):
+        assert verify_citations.has(n, art) == want, (n, art)
+    assert verify_citations.verified("# 설명\na.md | 민법 제1조 | 6개월, 1,000원 | 까닭") == {
+        ("a.md", "민법 제1조", frozenset({"6개월", "1000원"}))}
+    try:  # 형식이 틀린 줄은 그 줄을 알려 준다
+        verify_citations.verified("a.md | 민법 제1조 | 6개월")
+        raise AssertionError("칸이 모자란 줄을 받아들임")
+    except ValueError as exc:
+        assert "a.md | 민법 제1조 | 6개월" in str(exc)
+    for text, want in (("6월 이내", "6개월이내"), ("2026년 6월 1일", "2026년6월1일"), ("매년 6월 1일", "매년6월1일"), ("12월 말일", "12월말일"),
+                       ("6천원", "6000원"), ("5천만 원", "50000000원"), ("5,000만원", "50000000원")):
+        assert verify_citations.norm(text) == want, text
+    # 다른 줄 때문에 적어 둔 10년이 5년을 10년으로 잘못 고친 줄을 숨기지 않는지
+    keep = {k: getattr(verify_citations, k) for k in ("ROOT", "VERIFIED", "blocked", "law_text")}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        verify_citations.ROOT, verify_citations.VERIFIED = root, root / "목록.txt"
+        verify_citations.blocked, verify_citations.law_text = lambda: None, lambda name: "제2조(폭행 등) 2분의 1까지 가중한다."
+        verify_citations.VERIFIED.write_text("a.md | 폭처법 제2조 | 5년 | 계산\na.md | 폭처법 제2조 | 10년, 6개월 | 계산\n", encoding="utf-8")
+        for term, want in (("5년", 0), ("10년", 1)):
+            (root / "a.md").write_text(f"공동폭행 [제2조](https://www.law.go.kr/법령/폭처법/제2조) {term}\n"
+                                       "공동상해 [제2조](https://www.law.go.kr/법령/폭처법/제2조) 10년. 가중하면 10년 6개월\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                verify_citations.main([str(root / "a.md")])
+            assert out.getvalue().count("CHECK") == want, (term, out.getvalue())
+    for k, old in keep.items():
+        setattr(verify_citations, k, old)
 
     for new in ("그런 사실이 없습니다", "받은 적 없어요", "돈을 받은 적이 없습니다"):
         hit("돈을 빌려주었습니다", new, LOOK, "단정하는 말")
