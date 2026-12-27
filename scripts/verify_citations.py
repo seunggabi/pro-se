@@ -120,11 +120,18 @@ def check_precedents(path, no, line):
 
 
 def documents(args):
-    """대조할 md. 인자가 없으면 저장소 전체. 지운 파일과 md 가 아닌 것은 건너뛴다."""
+    """(대조할 md, 버린 인자). 인자가 없으면 저장소 전체. 없는 파일, 저장소 밖, md 아닌 것은 버린다."""
     if not args:
-        return sorted(ROOT.rglob("*.md"))
-    paths = (pathlib.Path(a).resolve() for a in args)
-    return [p for p in paths if p.suffix == ".md" and p.is_file() and p.is_relative_to(ROOT)]
+        return sorted(ROOT.rglob("*.md")), []
+    paths, skipped = [], []
+    for a in args:
+        p = pathlib.Path(a).resolve()
+        if p.suffix == ".md" and p.is_file() and p.is_relative_to(ROOT):
+            paths.append(p)
+        else:
+            skipped.append(a)
+            print(f"SKIP    저장소 안의 md 파일이 아니라 대조하지 않음: {a}", file=sys.stderr)
+    return paths, skipped
 
 
 def effective(text):
@@ -153,16 +160,22 @@ def since(day, paths):
 
 
 def main(args):
-    if args[:1] == ["--since"]:
+    day = None
+    if "--since" in args:
+        i = args.index("--since")
         try:
-            day = datetime.date.fromisoformat(args[1])
+            day = datetime.date.fromisoformat(args[i + 1])
         except (IndexError, ValueError):
             print("--since 뒤에 기준일을 2026-12-25 꼴로 적어 주세요.")
             return 2
-        return since(day, documents(args[2:]))
+        args = args[:i] + args[i + 2:]
+    paths, skipped = documents(args)
+    if day:
+        code = since(day, paths)
+        return 2 if skipped else code
     missing = check = ok = 0
     prec_ok = 0
-    for path in documents(args):
+    for path in paths:
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             g, b = check_precedents(path, no, line)
             prec_ok += g
@@ -192,7 +205,7 @@ def main(args):
                         print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
                         check += 1
     print(f"\n조문 확인 {ok}건, 판례 확인 {prec_ok}건, 없음 {missing}건, 수치 재확인 {check}건")
-    return 1 if missing else 0
+    return 2 if skipped else 1 if missing else 0
 
 
 if __name__ == "__main__":
