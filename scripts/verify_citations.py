@@ -8,7 +8,10 @@ law.go.kr 은 없는 조문 주소에도 HTTP 200 을 준다. 그래서 링크�
    (안 나오면 CHECK: 사람이 읽어 볼 줄. 다른 조문의 수치를 같이 적은 줄도 걸린다)
 
 실행: py scripts/verify_citations.py   (저장소 루트에서, 표준 라이브러리만 사용)
+      py scripts/verify_citations.py cases/civil/파일.md ...   적은 md 만 대조
+      py scripts/verify_citations.py --since 2026-12-25       기준일 뒤에 시행된 법령과 그 법령을 쓴 문서
 """
+import datetime
 import html
 import pathlib
 import re
@@ -116,10 +119,63 @@ def check_precedents(path, no, line):
     return good, bad
 
 
-def main():
+def documents(args):
+    """(대조할 md, 버린 인자). 인자가 없으면 저장소 전체. 없는 파일, 저장소 밖, md 아닌 것은 버린다."""
+    if not args:
+        return sorted(ROOT.rglob("*.md")), []
+    paths, skipped = [], []
+    for a in args:
+        p = pathlib.Path(a).resolve()
+        if p.suffix == ".md" and p.is_file() and p.is_relative_to(ROOT):
+            paths.append(p)
+        else:
+            skipped.append(a)
+            print(f"SKIP    저장소 안의 md 파일이 아니라 대조하지 않음: {a}", file=sys.stderr)
+    return paths, skipped
+
+
+def effective(text):
+    """법령 본문 머리의 "[시행 2026. 3. 17.]". 읽지 못하면 None."""
+    m = re.search(r"\[시행 (\d{4})\. ?(\d{1,2})\. ?(\d{1,2})\.\]", text[:500])
+    return datetime.date(*map(int, m.groups())) if m else None
+
+
+def since(day, paths):
+    """day 뒤에 시행된 현행 법령과 그 법령을 링크한 문서. 법령 단위라 인용한 조문이 그대로여도 나온다."""
+    used = {}
+    for path in paths:
+        for name, _ in LINK.findall(path.read_text(encoding="utf-8")):
+            used.setdefault(urllib.parse.unquote(name), set()).add(path.relative_to(ROOT).as_posix())
+    changed = unread = 0
+    for name, docs in sorted(used.items()):
+        ef = effective(law_text(name))
+        if ef and ef <= day:
+            continue
+        changed += bool(ef)
+        unread += not ef
+        print(f"{'CHANGED' if ef else 'UNREAD '} {name} {f'시행 {ef}' if ef else '시행일을 못 읽음'}")
+        print("".join(f"        {d}\n" for d in sorted(docs)), end="")
+    print(f"\n법령 {len(used)}개, {day} 뒤 시행 {changed}개, 시행일 못 읽음 {unread}개")
+    return 1 if unread else 0
+
+
+def main(args):
+    day = None
+    if "--since" in args:
+        i = args.index("--since")
+        try:
+            day = datetime.date.fromisoformat(args[i + 1])
+        except (IndexError, ValueError):
+            print("--since 뒤에 기준일을 2026-12-25 꼴로 적어 주세요.")
+            return 2
+        args = args[:i] + args[i + 2:]
+    paths, skipped = documents(args)
+    if day:
+        code = since(day, paths)
+        return 2 if skipped else code
     missing = check = ok = 0
     prec_ok = 0
-    for path in sorted(ROOT.rglob("*.md")):
+    for path in paths:
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             g, b = check_precedents(path, no, line)
             prec_ok += g
@@ -149,8 +205,8 @@ def main():
                         print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
                         check += 1
     print(f"\n조문 확인 {ok}건, 판례 확인 {prec_ok}건, 없음 {missing}건, 수치 재확인 {check}건")
-    return 1 if missing else 0
+    return 2 if skipped else 1 if missing else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
