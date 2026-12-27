@@ -66,7 +66,12 @@ py scripts/verify_citations.py
 - 적어 둔 것은 다시 나오지 않습니다. 그 줄의 수치나 조문이 바뀌면 다시 나옵니다. 다만 같은 문서의 다른 줄에 같은 조문과 같은 수치를 틀리게 쓰면 나오지 않습니다. 새로 쓴 줄은 직접 원문과 대조하세요. 읽지 않은 것은 적지 마세요.
 - 통과해도 해석이 맞다는 뜻은 아닙니다. 원문을 읽어 확인해 주세요.
 
+## AI 앱에 올릴 묶음 파일 만들기
+
+주소를 열지 못하는 AI 앱에 올릴 파일은 `py scripts/bundle.py`로 만듭니다. 사례마다 AI 규칙, 사례 문서, 그 문서가 링크하는 서식을 한 파일로 합칩니다.
+`py scripts/bundle.py 대여금`처럼 이름을 적으면 그 사례만 만듭니다. 결과는 `.bundle/`에 생기고 저장소에는 넣지 않습니다. 깨진 링크가 있으면 알려 주고 실패합니다.
+
 ## 기여한 내용의 라이선스
 
-보낸 글은 [CC BY 4.0](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE), 코드(`scripts/`, `hooks/` 등)는 [MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE-CODE)로 공개됩니다.
+보낸 글은 [CC BY 4.0](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE), 코드(`scripts/`, `hooks/` 등)는 [MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/scripts/LICENSE)로 공개됩니다.
 직접 썼거나 이 조건으로 공개할 권리가 있는 것만 보내 주세요. AI를 써서 만들었으면 그렇다고 적어 주세요.

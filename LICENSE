@@ -11,7 +11,8 @@ self-lawsuit-kr 라이선스
    쉬운 요약(한국어): https://creativecommons.org/licenses/by/4.0/deed.ko
 
 2. 코드 (scripts/, hooks/ 폴더와 .claude/skills/ 안의 .py·.json 파일, 설정 파일)
-   MIT License. 전문은 LICENSE-CODE 파일에 있습니다.
+   MIT License. 전문은 scripts/LICENSE 파일에 있습니다.
+   scripts/LICENSE 의 MIT는 scripts/ 뿐 아니라 hooks/, .claude/skills 의 .py·.json, 설정 파일에도 적용됩니다.
    SPDX-License-Identifier: MIT
 
 아래는 이해를 돕는 요지입니다. 요지와 법률 문서가 다르면 법률 문서를 따릅니다.
