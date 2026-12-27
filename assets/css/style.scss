@@ -1,0 +1,8 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* 휴대전화에서 한글 표의 칸이 한두 글자 폭으로 눌리지 않게 낱말 단위로 줄바꿈한다. 넘치면 표가 가로로 밀린다. */
+.markdown-body table th,
+.markdown-body table td { word-break: keep-all; }
