@@ -5,7 +5,11 @@ law.go.kr 은 없는 조문 주소에도 HTTP 200 을 준다. 그래서 링크�
 
 1. 인용한 조문이 현행 법령에 실제로 있는가 (없으면 MISSING)
 2. 링크가 있는 줄에 적힌 수치(3개월, 20년, 5천만원 등)가 그 조문 본문에 나오는가
-   (안 나오면 CHECK: 사람이 읽어 볼 줄. 다른 조문의 수치를 같이 적은 줄도 걸린다)
+   (안 나오면 CHECK: 사람이 읽어 볼 줄. 다른 조문의 수치를 같이 적은 줄도 걸린다.
+   사람이 확인해 verified_numbers.txt 에 적은 것은 다시 알리지 않는다)
+
+끝날 때의 값: 0 문제없음, 1 없음이 있음, 2 인자가 틀림, 3 law.go.kr 접속이 막힘
+요청은 한 번에 하나씩 보내고, 같은 주소는 한 번만 받으며, 실패해도 다시 보내지 않는다.
 
 실행: py scripts/verify_citations.py   (저장소 루트에서, 표준 라이브러리만 사용)
       py scripts/verify_citations.py cases/civil/파일.md ...   적은 md 만 대조
@@ -16,6 +20,7 @@ import html
 import pathlib
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 
@@ -24,12 +29,32 @@ UA = {"User-Agent": "Mozilla/5.0"}
 LINK = re.compile(r"https://www\.law\.go\.kr/법령/([^/)\s]+)(?:/(제\d+조(?:의\d+)?))?")
 # 줄에서 뽑을 수치: 기간과 금액
 NUM = re.compile(r"\d[\d,]*\s?(?:년|개월|주|일|만원|천만원|억원|원)|[일이삼사오육칠팔구십백천]+(?:천만|백만|만)원")
+VERIFIED = ROOT / "scripts" / "verified_numbers.txt"
 _cache = {}
 
 
-def fetch(url, data=None):
+def fetch(url, data=None, timeout=40):
     req = urllib.request.Request(url, data=data, headers=UA)
-    return urllib.request.urlopen(req, timeout=40).read().decode("utf-8", "ignore")
+    return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "ignore")
+
+
+def blocked():
+    """접속이 막혔으면 까닭, 아니면 None. 막힌 곳에서 인용마다 40초씩 기다리지 않게 먼저 한 번만 물어본다."""
+    try:
+        page = fetch("https://www.law.go.kr/" + urllib.parse.quote("법령/민법"), timeout=15)
+    except Exception as exc:
+        return str(exc) or type(exc).__name__
+    return None if "frm_lsiSeq" in page else "법령 화면이 아닌 응답이 옴"
+
+
+def verified(text):
+    """사람이 원문과 대조한 (문서, 조문, 수치). 형식은 verified_numbers.txt 머리에 있다."""
+    done = set()
+    for row in text.splitlines():
+        if row and not row.startswith("#"):
+            doc, art, nums, _why = row.split(" | ")
+            done |= {(doc, art, norm(n)) for n in nums.split(", ")}
+    return done
 
 
 def law_text(name):
@@ -72,7 +97,7 @@ def norm(s):
 PREC = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
 PREC_URL = re.compile(r"law\.go\.kr/(?:LSW/(?:prec|detc)InfoP\.do|판례/)")  # detc = 헌법재판소 결정
 # 사건번호: 2012도14516, 2010다18829, 2019헌바1 등. "402조의2" 같은 조문은 걸리지 않게 사건부호를 한정한다.
-CASENO = re.compile(r"\d{2,4}(?:가단|가합|가소|드단|드합|고단|고합|고정|도|다|므|두|누|마|그|모|스|후|허|나|노|르|헌가|헌바|헌마|다카|도합)\d+")
+CASENO = re.compile(r"\d{2,4}(?:가단|가합|가소|드단|드합|고단|고합|고정|도|다|므|두|누|마|그|모|스|으|후|허|나|노|르|헌가|헌바|헌마|다카|도합)\d+")
 DATE = re.compile(r"(\d{4})[.\-]\s?(\d{1,2})[.\-]\s?(\d{1,2})")
 
 
@@ -90,13 +115,13 @@ def prec_text(url):
     return _cache[url]
 
 
-def check_precedents(path, no, line):
+def check_precedents(path, no, line, done):
     """판례 링크마다 링크 글자의 사건번호와 줄의 선고일이 판례 원문에 있는지 본다."""
     bad = good = 0
     links = [(lab, url) for lab, url in PREC.findall(line)
              if PREC_URL.search(urllib.parse.unquote(url)) or CASENO.search(lab)]
     for label, url in links:
-        where = f"{path.relative_to(ROOT)}:{no}"
+        where = f"{path.relative_to(ROOT).as_posix()}:{no}"
         page = norm(prec_text(url))
         cases = CASENO.findall(label)
         if not page:
@@ -112,7 +137,8 @@ def check_precedents(path, no, line):
             continue
         if len(links) == 1:
             dates = [f"{y}.{int(m)}.{int(d)}." for y, m, d in DATE.findall(line.replace(url, ""))]
-            off = [d for d in dates if d not in page]
+            off = [d for d in dates if d not in page
+                   and (path.relative_to(ROOT).as_posix(), label, d) not in done]
             if off:
                 print(f"CHECK   {where} 판례 원문에 없는 날짜: {', '.join(off)} ({label})")
         good += 1
@@ -170,20 +196,28 @@ def main(args):
             return 2
         args = args[:i] + args[i + 2:]
     paths, skipped = documents(args)
+    why = blocked() if paths else None
+    if why:
+        print(f"BLOCKED law.go.kr 접속이 막혀 대조하지 못함: {why}")
+        return 3
     if day:
         code = since(day, paths)
         return 2 if skipped else code
+    done = verified(VERIFIED.read_text(encoding="utf-8"))
     missing = check = ok = 0
     prec_ok = 0
-    for path in paths:
+    start = time.monotonic()
+    for i, path in enumerate(paths, 1):
+        doc = path.relative_to(ROOT).as_posix()
+        print(f"[{i}/{len(paths)}] {time.monotonic() - start:.0f}초 {doc}", file=sys.stderr, flush=True)
         for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            g, b = check_precedents(path, no, line)
+            g, b = check_precedents(path, no, line, done)
             prec_ok += g
             missing += b
             for name, jo in LINK.findall(line):
                 name = urllib.parse.unquote(name)
                 text = law_text(name)
-                where = f"{path.relative_to(ROOT)}:{no}"
+                where = f"{doc}:{no}"
                 if not text:
                     print(f"MISSING {where} 법령을 못 찾음: {name}")
                     missing += 1
@@ -200,7 +234,8 @@ def main(args):
                 # 링크가 하나뿐인 줄만 수치를 대조한다. 여러 조문을 섞은 줄은 오탐이 많다.
                 if len(LINK.findall(line)) == 1:
                     plain = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
-                    bad = [n for n in NUM.findall(plain) if norm(n) not in norm(art)]
+                    bad = [n for n in NUM.findall(plain) if norm(n) not in norm(art)
+                           and (doc, f"{name} {jo}", norm(n)) not in done]
                     if bad:
                         print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
                         check += 1

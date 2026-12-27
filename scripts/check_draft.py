@@ -408,6 +408,21 @@ def self_test():
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             assert verify_citations.main(args) == 2, args
 
+    real, asked = verify_citations.fetch, []  # 접속이 막히면 한 번만 묻고 3 으로 끝나는지
+    for answer in (TimeoutError("timed out"), "차단 안내"):
+        def fake(url, data=None, timeout=40, answer=answer):
+            asked.append(url)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        verify_citations.fetch = fake
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert verify_citations.main([str(verify_citations.ROOT / "README.md")]) == 3, answer
+    verify_citations.fetch = real
+    assert len(asked) == 2
+    assert verify_citations.verified("# 설명\na.md | 민법 제1조 | 6개월, 1,000원 | 까닭") == {
+        ("a.md", "민법 제1조", "6개월"), ("a.md", "민법 제1조", "1000원")}
+
     for new in ("그런 사실이 없습니다", "받은 적 없어요", "돈을 받은 적이 없습니다"):
         hit("돈을 빌려주었습니다", new, LOOK, "단정하는 말")
     for new in ("증거가 없습니다", "처음부터 빌려주었습니다", "통일이 없습니다", "내일이 없습니다"):
