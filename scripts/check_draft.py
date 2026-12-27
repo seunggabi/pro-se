@@ -16,8 +16,10 @@ import contextlib
 import io
 import re
 import sys
+import tempfile
 import unicodedata
 from datetime import date
+from pathlib import Path
 
 LAST = "형식 점검일 뿐이며 접수나 결과를 보증하지 않습니다"
 STOP, LOOK = "멈춤", "확인"
@@ -426,7 +428,31 @@ def self_test():
                         ("형사소송법 제59조의2", []), ("민사소송규칙 §73의3", []), ("2025년3월 판결", [])):
         assert verify_citations.CASENO.findall(label) == want, label
     assert verify_citations.verified("# 설명\na.md | 민법 제1조 | 6개월, 1,000원 | 까닭") == {
-        ("a.md", "민법 제1조", "6개월"), ("a.md", "민법 제1조", "1000원")}
+        ("a.md", "민법 제1조", frozenset({"6개월", "1000원"}))}
+    try:  # 형식이 틀린 줄은 그 줄을 알려 준다
+        verify_citations.verified("a.md | 민법 제1조 | 6개월")
+        raise AssertionError("칸이 모자란 줄을 받아들임")
+    except ValueError as exc:
+        assert "a.md | 민법 제1조 | 6개월" in str(exc)
+    for text, want in (("6월 이내", "6개월이내"), ("2026년 6월 1일", "2026년6월1일"), ("매년 6월 1일", "매년6월1일"), ("12월 말일", "12월말일"),
+                       ("6천원", "6000원"), ("5천만 원", "50000000원"), ("5,000만원", "50000000원")):
+        assert verify_citations.norm(text) == want, text
+    # 다른 줄 때문에 적어 둔 10년이 5년을 10년으로 잘못 고친 줄을 숨기지 않는지
+    keep = {k: getattr(verify_citations, k) for k in ("ROOT", "VERIFIED", "blocked", "law_text")}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        verify_citations.ROOT, verify_citations.VERIFIED = root, root / "목록.txt"
+        verify_citations.blocked, verify_citations.law_text = lambda: None, lambda name: "제2조(폭행 등) 2분의 1까지 가중한다."
+        verify_citations.VERIFIED.write_text("a.md | 폭처법 제2조 | 5년 | 계산\na.md | 폭처법 제2조 | 10년, 6개월 | 계산\n", encoding="utf-8")
+        for term, want in (("5년", 0), ("10년", 1)):
+            (root / "a.md").write_text(f"공동폭행 [제2조](https://www.law.go.kr/법령/폭처법/제2조) {term}\n"
+                                       "공동상해 [제2조](https://www.law.go.kr/법령/폭처법/제2조) 10년. 가중하면 10년 6개월\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                verify_citations.main([str(root / "a.md")])
+            assert out.getvalue().count("CHECK") == want, (term, out.getvalue())
+    for k, old in keep.items():
+        setattr(verify_citations, k, old)
 
     for new in ("그런 사실이 없습니다", "받은 적 없어요", "돈을 받은 적이 없습니다"):
         hit("돈을 빌려주었습니다", new, LOOK, "단정하는 말")

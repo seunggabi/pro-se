@@ -48,12 +48,15 @@ def blocked():
 
 
 def verified(text):
-    """원문과 대조해 둔 (문서, 조문, 수치). 형식은 verified_numbers.txt 머리에 있다."""
+    """원문과 대조해 둔 (문서, 조문, 한 줄의 수치 묶음). 형식은 verified_numbers.txt 머리에 있다."""
     done = set()
     for row in text.splitlines():
         if row and not row.startswith("#"):
-            doc, art, nums, _why = row.split(" | ")
-            done |= {(doc, art, norm(n)) for n in nums.split(", ")}
+            try:
+                doc, art, nums, _why = row.split(" | ")
+            except ValueError:
+                raise ValueError(f"{VERIFIED.name} 의 칸이 네 개가 아님: {row}") from None
+            done.add((doc, art, frozenset(map(norm, nums.split(", ")))))
     return done
 
 
@@ -90,7 +93,11 @@ def article(text, jo):
 
 
 def norm(s):
-    return re.sub(r"[\s,]", "", s)
+    """띄어쓰기와 쉼표를 빼고, 법문의 "6월"은 6개월로, "6천원"·"3만원"은 6000원·30000원으로 맞춘다. "6월 1일" 같은 날짜는 둔다."""
+    s = re.sub(r"[\s,]", "", s)
+    s = re.sub(r"(?<![\d년])(\d+)월(?![\d말초])", r"\1개월", s)
+    s = re.sub(r"(\d)천(?=만?원)", r"\g<1>000", s)
+    return re.sub(r"(\d)만원", r"\g<1>0000원", s)
 
 
 # 모든 마크다운 링크. 판례로 볼지는 check_precedents 에서 고른다.
@@ -138,9 +145,8 @@ def check_precedents(path, no, line, done):
             continue
         if len(links) == 1:
             dates = [f"{y}.{int(m)}.{int(d)}." for y, m, d in DATE.findall(line.replace(url, ""))]
-            off = [d for d in dates if d not in page
-                   and (path.relative_to(ROOT).as_posix(), label, d) not in done]
-            if off:
+            off = [d for d in dates if d not in page]
+            if off and (path.relative_to(ROOT).as_posix(), label, frozenset(off)) not in done:
                 print(f"CHECK   {where} 판례 원문에 없는 날짜: {', '.join(off)} ({label})")
         good += 1
     return good, bad
@@ -235,9 +241,8 @@ def main(args):
                 # 링크가 하나뿐인 줄만 수치를 대조한다. 여러 조문을 섞은 줄은 오탐이 많다.
                 if len(LINK.findall(line)) == 1:
                     plain = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
-                    bad = [n for n in NUM.findall(plain) if norm(n) not in norm(art)
-                           and (doc, f"{name} {jo}", norm(n)) not in done]
-                    if bad:
+                    bad = [n for n in NUM.findall(plain) if norm(n) not in norm(art)]
+                    if bad and (doc, f"{name} {jo}", frozenset(map(norm, bad))) not in done:
                         print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
                         check += 1
     print(f"\n조문 확인 {ok}건, 판례 확인 {prec_ok}건, 없음 {missing}건, 수치 재확인 {check}건")
