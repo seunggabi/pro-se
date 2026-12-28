@@ -34,8 +34,15 @@ _cache = {}
 
 
 def fetch(url, data=None, timeout=40):
+    """law.go.kr 은 가끔 응답이 끊기거나 404를 준다. 쉬었다가 두 번 더 물어보고, 그래도 안 되면 마지막 오류를 낸다."""
     req = urllib.request.Request(url, data=data, headers=UA)
-    return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "ignore")
+    for wait in (5, 20, None):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read().decode("utf-8", "ignore")
+        except OSError:  # URLError, HTTPError, 시간 초과가 모두 여기에 든다
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 def blocked():
