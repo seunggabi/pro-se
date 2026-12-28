@@ -167,7 +167,7 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 
 | 받은 서류 | 기한 | 볼 문서와 서식 |
 |---|---|---|
-| **형사 판결** (피고인. 벌금·징역 선고) | **선고한 날부터 7일. 판결문을 기다리면 늦습니다**([형사소송법 제358조](https://www.law.go.kr/법령/형사소송법/제358조), [제343조](https://www.law.go.kr/법령/형사소송법/제343조)). 2심 판결에 대한 상고도 7일입니다([제374조](https://www.law.go.kr/법령/형사소송법/제374조)) | [형사 항소장](templates/형사-항소장-예시.md), [형사 기한 표](docs/criminal/05-고소당했을-때.md#12-기한-표) |
+| **형사 판결** (피고인. 벌금·징역 선고) | **선고한 날부터 7일. 판결문을 기다리면 늦습니다**([형사소송법 제358조](https://www.law.go.kr/법령/형사소송법/제358조), [제343조](https://www.law.go.kr/법령/형사소송법/제343조)). **2심 판결이면** 선고한 날부터 7일 안에 2심 법원에 상고장을 냅니다([제374조](https://www.law.go.kr/법령/형사소송법/제374조), [제375조](https://www.law.go.kr/법령/형사소송법/제375조)) | [형사 항소장](templates/형사-항소장-예시.md), [형사 기한 표](docs/criminal/05-고소당했을-때.md#12-기한-표) |
 | **약식명령** (법원이 보낸 벌금 서류) | **받은 날부터 7일**([형사소송법 제453조](https://www.law.go.kr/법령/형사소송법/제453조)) | [약식명령과 정식재판](docs/criminal/07-약식명령과-정식재판.md#8-약식명령과-정식재판-청구-7일), [정식재판청구서](templates/정식재판청구서-예시.md) |
 | **즉결심판** (경찰서장이 청구한 벌금·구류) | **선고·고지를 받은 날부터 7일. 경찰서장에게** 냅니다([즉결심판에 관한 절차법 제14조](https://www.law.go.kr/법령/즉결심판에관한절차법/제14조)) | [약식명령과 다른 점](docs/criminal/07-약식명령과-정식재판.md#즉결심판과-약식명령은-다릅니다), [정식재판청구서](templates/정식재판청구서-예시.md) |
 | **지급명령** (민사) | 받은 날부터 2주 | [소장을 받았을 때](docs/civil/06-소장을-받았을-때.md), [이의신청서](templates/지급명령-이의신청서-예시.md) |
@@ -176,6 +176,8 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 | **소장** (민사) | 답변서 30일 | [소장을 받았을 때](docs/civil/06-소장을-받았을-때.md), [답변서](templates/답변서-예시.md) |
 
 **민사 서류의 "받은 날"은 함께 사는 가족이나 직원이 대신 받은 날입니다.** 내가 나중에 본 날로 세지 마세요([세는 법](docs/civil/01-민사-절차.md#15-기한-한눈에-보기)).
+
+**노동위원회 판정서·결정서(10일이나 15일)나 가정법원 심판서(14일)** 등 이 표에 없는 서류는 [받은 서류의 제목으로 찾기](docs/시작하기.md#받은-서류의-제목으로-찾기)에서 봅니다.
 
 벌금은 판결이 확정된 날부터 30일 안에 냅니다([형법 제69조](https://www.law.go.kr/법령/형법/제69조)). 낼 돈이 없으면 [나눠 내기, 미루기, 사회봉사](docs/criminal/07-약식명령과-정식재판.md#벌금이-확정됐을-때)를 봅니다.
 
@@ -263,7 +265,7 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 - 받을 돈: [대여금](cases/civil/대여금.md), [용역·물품대금](cases/civil/용역-물품대금.md), [공사대금](cases/civil/공사대금.md), [보험금](cases/civil/보험금-청구.md), [임금·퇴직금](cases/civil/임금-퇴직금.md), [임대차보증금](cases/civil/임대차보증금.md), [전셋집이 경매에 넘어갔을 때(세입자)](cases/civil/경매-배당-세입자.md), [착오송금](cases/civil/착오송금-부당이득.md), [동업 정산](cases/civil/동업-정산.md)
 - 계약: [계약금·해약금](cases/civil/계약금-해약금.md)([받은 쪽이 해제할 때](cases/civil/계약금-해약금.md#받은-쪽이-해제하려면-배액을-내놓아야-합니다)), [중고거래 환불](cases/civil/중고거래-환불.md), [소비자 환불](cases/civil/소비자-환불.md)
 - 가게와 가맹점: [상가 권리금](cases/civil/상가-권리금.md), [가맹계약 해지](cases/civil/가맹계약-해지.md)
-- 손해배상: [폭행 위자료](cases/civil/폭행-위자료.md)([위자료 금액을 정하는 법](cases/civil/폭행-위자료.md#위자료-금액을-정하는-법)), [명예훼손 위자료](cases/civil/명예훼손-위자료.md), [교통사고](cases/civil/교통사고.md), [의료사고](cases/civil/의료사고.md), [부정행위 위자료](cases/civil/부정행위-위자료.md)
+- 손해배상: [폭행 위자료](cases/civil/폭행-위자료.md)([위자료 금액을 정하는 법](cases/civil/폭행-위자료.md#위자료-금액을-정하는-법)), [명예훼손 위자료](cases/civil/명예훼손-위자료.md), [교통사고](cases/civil/교통사고.md), [의료사고](cases/civil/의료사고.md), [부정행위 위자료(상간 소송)](cases/civil/부정행위-위자료.md)
 - 집과 이웃: [건물명도](cases/civil/건물명도.md)([해지 뒤 돈의 이름](cases/civil/건물명도.md#돈의-이름)), [층간소음](cases/civil/층간소음.md), [누수·하자](cases/civil/누수-하자.md)
 - 가족과 직장: [이혼·재산분할·양육비](cases/civil/이혼-재산분할-양육비.md), [상속·유류분](cases/civil/상속-유류분.md), [상속재산분할](cases/civil/상속재산분할.md), [부당해고](cases/civil/부당해고.md)
 - 빚을 갚을 수 없을 때: [개인회생 신청](cases/civil/개인회생-신청.md), [개인파산과 면책](cases/civil/개인파산-면책.md)
