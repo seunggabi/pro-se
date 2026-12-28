@@ -93,6 +93,21 @@ defaults:
   - {scope: {path: "examples/지급명령을-받은-쪽.md"}, values: {title: "예시: 지급명령을 받은 쪽 대응 서류"}}
   - {scope: {path: "examples/폭행-상해-코뼈-골절.md"}, values: {title: "예시: 코뼈 골절 폭행 피해 준비 자료"}}
   - {scope: {path: "examples/허위-글-인터넷-카페.md"}, values: {title: "예시: 인터넷 카페 허위 글 대응 서류"}}
+  - {scope: {path: "examples/대화-개인파산.md"}, values: {title: "시험 대화: 개인파산"}}
+  - {scope: {path: "examples/대화-개인회생.md"}, values: {title: "시험 대화: 개인회생"}}
+  - {scope: {path: "examples/대화-빌려준-돈.md"}, values: {title: "시험 대화: 빌려준 돈"}}
+  - {scope: {path: "examples/대화-산재-불승인.md"}, values: {title: "시험 대화: 산재 불승인"}}
+  - {scope: {path: "examples/대화-상가-권리금.md"}, values: {title: "시험 대화: 상가 권리금"}}
+  - {scope: {path: "examples/대화-상속-한정승인.md"}, values: {title: "시험 대화: 상속 한정승인"}}
+  - {scope: {path: "examples/대화-쌍방폭행.md"}, values: {title: "시험 대화: 쌍방폭행"}}
+  - {scope: {path: "examples/대화-영업정지.md"}, values: {title: "시험 대화: 영업정지"}}
+  - {scope: {path: "examples/대화-운전면허-취소.md"}, values: {title: "시험 대화: 운전면허 취소"}}
+  - {scope: {path: "examples/대화-음주운전.md"}, values: {title: "시험 대화: 음주운전"}}
+  - {scope: {path: "examples/대화-이혼-양육비.md"}, values: {title: "시험 대화: 이혼 양육비"}}
+  - {scope: {path: "examples/대화-잘못을-인정한-피의자.md"}, values: {title: "시험 대화: 잘못을 인정한 피의자"}}
+  - {scope: {path: "examples/대화-전셋집-경매.md"}, values: {title: "시험 대화: 전셋집 경매"}}
+  - {scope: {path: "examples/대화-하지-않은-일로-고소당함.md"}, values: {title: "시험 대화: 하지 않은 일로 고소당함"}}
+  - {scope: {path: "examples/대화-학교폭력-지목된-학생.md"}, values: {title: "시험 대화: 학교폭력 지목된 학생"}}
   - {scope: {path: "templates/고소장-계정도용-예시.md"}, values: {title: "고소장 예시: 계정 도용"}}
   - {scope: {path: "templates/고소장-교통사고-뺑소니-예시.md"}, values: {title: "고소장 예시: 교통사고·뺑소니"}}
   - {scope: {path: "templates/고소장-명예훼손-모욕-예시.md"}, values: {title: "고소장 예시: 명예훼손·모욕(온라인)"}}

@@ -299,7 +299,7 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 
 ### 완성된 서류의 예
 
-- [시험 결과물](examples/README.md): 지어낸 사건으로 이 저장소만 보고 끝까지 쓴 서류와 채점에서 나온 보완점. 접수나 결과를 보증하지 않습니다
+- [시험 결과물](examples/README.md): 지어낸 사건으로 이 저장소만 보고 끝까지 쓴 서류 10건, AI와 나눈 시험 대화 15건, 채점에서 나온 보완점. 접수나 결과를 보증하지 않습니다
 
 ### 계산기
 
