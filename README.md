@@ -254,7 +254,7 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 민사
 
 - 받을 돈: [대여금](cases/civil/대여금.md), [용역·물품대금](cases/civil/용역-물품대금.md), [공사대금](cases/civil/공사대금.md), [보험금](cases/civil/보험금-청구.md), [임금·퇴직금](cases/civil/임금-퇴직금.md), [임대차보증금](cases/civil/임대차보증금.md), [전셋집이 경매에 넘어갔을 때(세입자)](cases/civil/경매-배당-세입자.md), [착오송금](cases/civil/착오송금-부당이득.md), [동업 정산](cases/civil/동업-정산.md)
-- 계약: [계약금·해약금](cases/civil/계약금-해약금.md)([받은 쪽이 해제할 때](cases/civil/계약금-해약금.md#받은-쪽이-해제하려면-배액을-내놓아야-합니다)), [중고거래 환불](cases/civil/중고거래-환불.md), [소비자 환불](cases/civil/소비자-환불.md)
+- 계약: [계약금·해약금](cases/civil/계약금-해약금.md)([받은 쪽이 해제할 때](cases/civil/계약금-해약금.md#받은-쪽이-해제하려면-배액을-내놓아야-합니다)), [중고거래 환불](cases/civil/중고거래-환불.md), [헬스장·학원 등 중도해지 환불](cases/civil/소비자-환불.md)
 - 가게와 가맹점: [상가 권리금](cases/civil/상가-권리금.md), [가맹계약 해지](cases/civil/가맹계약-해지.md)
 - 손해배상: [폭행 위자료](cases/civil/폭행-위자료.md)([위자료 금액을 정하는 법](cases/civil/폭행-위자료.md#위자료-금액을-정하는-법)), [명예훼손 위자료](cases/civil/명예훼손-위자료.md), [교통사고](cases/civil/교통사고.md), [의료사고](cases/civil/의료사고.md), [부정행위 위자료(상간 소송)](cases/civil/부정행위-위자료.md)
 - 집과 이웃: [건물명도](cases/civil/건물명도.md)([해지 뒤 돈의 이름](cases/civil/건물명도.md#돈의-이름)), [층간소음](cases/civil/층간소음.md), [누수·하자](cases/civil/누수-하자.md)
