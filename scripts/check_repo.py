@@ -5,7 +5,7 @@
 검사: 끊긴 상대 링크, 없는 제목 앵커, README 에서 연결되지 않은 문서,
 "공식 서식과 대조" 줄이 없는 서식, 대입표가 없는 사례 파일,
 맨 위 "급하면 이것만" 표에 칸이 빠진 사례 파일,
-600줄이 넘는 문서와 500자가 넘는 줄(examples 제외),
+600줄이 넘는 문서와 500자가 넘는 줄(examples 제외), 앞줄에 붙은 목록 줄,
 "법률 자문이 아닙니다" 문구가 없는 문서,
 _config.yml 에 검색 제목이 없는 사례와 없는 파일을 가리키는 줄,
 표 앞이나 뒤에 빈 줄이 없는 곳(웹페이지에서 표가 글자로 보인다).
@@ -68,6 +68,8 @@ def main():
             if len(lines) > 600:
                 bad.append(f"600줄 넘음({len(lines)}줄): {f}")
             for i, line in enumerate(lines, 1):
+                if re.search(r'[.)\]:*]- (?=\[|\*\*|[가-힣"])', line):
+                    bad.append(f"목록 줄이 앞줄에 붙음: {f}:{i}")
                 if len(line) > 500:
                     bad.append(f"500자 넘는 줄: {f}:{i}")
         if f.startswith("cases/"):
