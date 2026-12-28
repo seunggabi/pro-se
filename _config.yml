@@ -123,5 +123,7 @@ defaults:
   - {scope: {path: "templates/고소장-횡령-예시.md"}, values: {title: "고소장 예시: 횡령(모임 회비)"}}
   - {scope: {path: "templates/반성문-탄원서-예시.md"}, values: {title: "반성문·탄원서 양식 예시"}}
   - {scope: {path: "templates/부당해고-구제신청서-예시.md"}, values: {title: "부당해고 구제신청서 양식 예시 (노동위원회)"}}
+  - {scope: {path: "templates/소장-보험금-예시.md"}, values: {title: "소장 예시: 보험금 청구 (지급 거절·일부 지급)"}}
   - {scope: {path: "templates/임금체불-진정서-예시.md"}, values: {title: "임금체불 진정서 양식 예시 (노동청)"}}
+  - {scope: {path: "templates/행정심판-학교폭력-피해학생-예시.md"}, values: {title: "행정심판청구서 예시: 학교폭력 피해학생"}}
   - {scope: {path: "templates/형사-사실조회신청서-예시.md"}, values: {title: "형사 사실조회신청서 양식 예시"}}
