@@ -77,8 +77,8 @@ def main():
                 if f"| **{k}" not in text[f]:
                     bad.append(f"급하면 표에 '{k}' 칸 없음: {f}")
     config = open("_config.yml", encoding="utf-8").read()
-    rows = re.findall(r'^  - \{scope: \{path: "([^"]+)"\}, values: \{(?:title: "([^"]*)")?(?:, )?(?:description: "([^"]*)")?\}\}$', config, re.M)
-    if len(rows) != config.count("{scope:"):
+    rows = re.findall(r'^  - \{scope: \{path: "([^"]+)"\}, values: \{(?:title: "([^"]*)"(?:, (?=description)|(?=\})))?(?:description: "([^"]*)")?\}\}$', config, re.M)
+    if len(rows) != len(re.findall(r"^(?!\s*#).*\bscope:", config, re.M)):
         bad.append("_config.yml 에 형식이 다른 줄이 있음")
     paths = [f for f, _, _ in rows]
     titled = {f for f, title, _ in rows if title}
