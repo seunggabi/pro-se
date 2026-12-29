@@ -38,6 +38,9 @@ def main():
     text = {f: open(f, encoding="utf-8").read() for f in files}
     bad = []
     for f, s in text.items():
+        # 옛 전자민원센터 주소는 브라우저에서 전자소송포털 첫 화면으로 넘어간다(2026-12-30 확인)
+        if "www.scourt.go.kr/nm/" in s:
+            bad.append(f"열리지 않는 옛 법원 주소: {f}")
         for target in LINK.findall(FENCE.sub("", s)):
             if re.match(r"[a-z]+:", target):
                 continue
