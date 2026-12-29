@@ -13,7 +13,7 @@ exclude: [scripts, skills, hooks, .claude-plugin, AGENTS.md]
 #   bing: ""
 
 # 페이지별 검색 제목과 설명. 문서 맨 위가 "기준일" 줄이면 제목을 자동으로 못 뽑아서 여기에 적는다.
-# path 는 파일 이름과 똑같아야 한다(틀리면 조용히 무시된다). 사례를 새로 만들면 한 줄 더한다.
+# path 는 파일 이름과 똑같아야 한다(틀리면 조용히 무시된다). 문서를 새로 만들면 한 줄 더한다(check_repo.py 가 빠진 것을 잡는다).
 # 설명에는 금액·기한 숫자와 결과를 약속하는 말을 넣지 않는다.
 defaults:
   # 사례: 행정
@@ -75,55 +75,152 @@ defaults:
   - {scope: {path: "cases/criminal/폭행-상해.md"}, values: {title: "폭행·상해 피해 고소 방법", description: "맞았을 때의 폭행·상해 고소. 쟁점, 판례, 진단서 등 증거, 서식, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/criminal/협박-공갈.md"}, values: {title: "협박·공갈 신고와 고소", description: "해를 끼치겠다고 겁주거나 돈을 뜯어낼 때의 협박·공갈 고소. 쟁점, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/criminal/횡령.md"}, values: {title: "횡령 고소: 동업·모임 회비·회사 돈", description: "맡긴 돈을 마음대로 썼을 때의 횡령 고소. 성립을 가르는 사실, 판례, 증거, 서식, 기한. 법률 자문이 아닙니다."}}
-  # 첫 줄이 제목이 아닌 그 밖의 문서: 문서의 H1 그대로
-  - {scope: {path: "docs/civil/10-한정승인-뒤-청산.md"}, values: {title: "한정승인 뒤 청산: 공고부터 나눠 갚기까지"}}
-  - {scope: {path: "docs/criminal/01-고소-절차.md"}, values: {title: "형사 고소 절차: 직접 하기"}}
-  - {scope: {path: "docs/criminal/02-1-돈과-물건-범죄.md"}, values: {title: "죄명별 체크리스트 1: 돈과 물건에 관한 죄"}}
-  - {scope: {path: "docs/criminal/02-2-말과-신체-범죄.md"}, values: {title: "죄명별 체크리스트 2: 말과 신체, 생활에 관한 죄"}}
-  - {scope: {path: "docs/criminal/02-죄명별-체크리스트.md"}, values: {title: "죄명별 체크리스트"}}
-  - {scope: {path: "docs/criminal/03-가상-사례.md"}, values: {title: "형사 고소 가상 사례"}}
-  - {scope: {path: "examples/README.md"}, values: {title: "시험 결과물: 이 저장소만 읽고 준비한 서류"}}
-  - {scope: {path: "examples/보증금-2000만원.md"}, values: {title: "예시: 보증금 2,000만원 반환 준비 서류"}}
-  - {scope: {path: "examples/스토킹-전-연인.md"}, values: {title: "예시: 전 연인 스토킹 사건 준비 자료"}}
-  - {scope: {path: "examples/승소-뒤-강제집행.md"}, values: {title: "예시: 판결금 받기 강제집행 준비 서류"}}
-  - {scope: {path: "examples/약식명령-정식재판청구.md"}, values: {title: "예시: 약식명령 정식재판청구 준비 서류"}}
-  - {scope: {path: "examples/월세-연체-건물명도.md"}, values: {title: "예시: 월세 연체 건물명도 준비 서류"}}
-  - {scope: {path: "examples/임금-퇴직금-체불.md"}, values: {title: "예시: 밀린 월급·퇴직금 받기 준비 서류"}}
-  - {scope: {path: "examples/중고거래-사기-95만원.md"}, values: {title: "예시: 중고 노트북 미배송 사기 준비 서류"}}
-  - {scope: {path: "examples/지급명령을-받은-쪽.md"}, values: {title: "예시: 지급명령을 받은 쪽 대응 서류"}}
-  - {scope: {path: "examples/폭행-상해-코뼈-골절.md"}, values: {title: "예시: 코뼈 골절 폭행 피해 준비 자료"}}
-  - {scope: {path: "examples/허위-글-인터넷-카페.md"}, values: {title: "예시: 인터넷 카페 허위 글 대응 서류"}}
-  - {scope: {path: "examples/대화-개인파산.md"}, values: {title: "시험 대화: 개인파산"}}
-  - {scope: {path: "examples/대화-개인회생.md"}, values: {title: "시험 대화: 개인회생"}}
-  - {scope: {path: "examples/대화-빌려준-돈.md"}, values: {title: "시험 대화: 빌려준 돈"}}
-  - {scope: {path: "examples/대화-산재-불승인.md"}, values: {title: "시험 대화: 산재 불승인"}}
-  - {scope: {path: "examples/대화-상가-권리금.md"}, values: {title: "시험 대화: 상가 권리금"}}
-  - {scope: {path: "examples/대화-상속-한정승인.md"}, values: {title: "시험 대화: 상속 한정승인"}}
-  - {scope: {path: "examples/대화-쌍방폭행.md"}, values: {title: "시험 대화: 쌍방폭행"}}
-  - {scope: {path: "examples/대화-영업정지.md"}, values: {title: "시험 대화: 영업정지"}}
-  - {scope: {path: "examples/대화-운전면허-취소.md"}, values: {title: "시험 대화: 운전면허 취소"}}
-  - {scope: {path: "examples/대화-음주운전.md"}, values: {title: "시험 대화: 음주운전"}}
-  - {scope: {path: "examples/대화-이혼-양육비.md"}, values: {title: "시험 대화: 이혼 양육비"}}
-  - {scope: {path: "examples/대화-잘못을-인정한-피의자.md"}, values: {title: "시험 대화: 잘못을 인정한 피의자"}}
-  - {scope: {path: "examples/대화-전셋집-경매.md"}, values: {title: "시험 대화: 전셋집 경매"}}
-  - {scope: {path: "examples/대화-하지-않은-일로-고소당함.md"}, values: {title: "시험 대화: 하지 않은 일로 고소당함"}}
-  - {scope: {path: "examples/대화-학교폭력-지목된-학생.md"}, values: {title: "시험 대화: 학교폭력 지목된 학생"}}
-  - {scope: {path: "templates/고소장-계정도용-예시.md"}, values: {title: "고소장 예시: 계정 도용"}}
-  - {scope: {path: "templates/고소장-교통사고-뺑소니-예시.md"}, values: {title: "고소장 예시: 교통사고·뺑소니"}}
-  - {scope: {path: "templates/고소장-명예훼손-모욕-예시.md"}, values: {title: "고소장 예시: 명예훼손·모욕(온라인)"}}
-  - {scope: {path: "templates/고소장-배임-예시.md"}, values: {title: "고소장 예시: 배임(부동산 이중매매)"}}
-  - {scope: {path: "templates/고소장-사기-예시.md"}, values: {title: "고소장 예시: 사기(중고거래)"}}
-  - {scope: {path: "templates/고소장-성범죄-예시.md"}, values: {title: "고소장 예시: 성범죄(강제추행)"}}
-  - {scope: {path: "templates/고소장-스토킹-예시.md"}, values: {title: "고소장 예시: 스토킹"}}
-  - {scope: {path: "templates/고소장-예시.md"}, values: {title: "고소장 양식 예시 (빈칸 채우기)"}}
-  - {scope: {path: "templates/고소장-절도-예시.md"}, values: {title: "고소장 예시: 절도"}}
-  - {scope: {path: "templates/고소장-주거침입-재물손괴-예시.md"}, values: {title: "고소장 예시: 주거침입과 재물손괴"}}
-  - {scope: {path: "templates/고소장-폭행-상해-예시.md"}, values: {title: "고소장 예시: 폭행·상해"}}
-  - {scope: {path: "templates/고소장-협박-공갈-예시.md"}, values: {title: "고소장 예시: 협박·공갈"}}
-  - {scope: {path: "templates/고소장-횡령-예시.md"}, values: {title: "고소장 예시: 횡령(모임 회비)"}}
-  - {scope: {path: "templates/반성문-탄원서-예시.md"}, values: {title: "반성문·탄원서 양식 예시"}}
-  - {scope: {path: "templates/부당해고-구제신청서-예시.md"}, values: {title: "부당해고 구제신청서 양식 예시 (노동위원회)"}}
-  - {scope: {path: "templates/소장-보험금-예시.md"}, values: {title: "소장 예시: 보험금 청구 (지급 거절·일부 지급)"}}
-  - {scope: {path: "templates/임금체불-진정서-예시.md"}, values: {title: "임금체불 진정서 양식 예시 (노동청)"}}
-  - {scope: {path: "templates/행정심판-학교폭력-피해학생-예시.md"}, values: {title: "행정심판청구서 예시: 학교폭력 피해학생"}}
-  - {scope: {path: "templates/형사-사실조회신청서-예시.md"}, values: {title: "형사 사실조회신청서 양식 예시"}}
+  # 첫 줄이 제목이 아닌 그 밖의 문서: 제목은 문서의 H1 그대로
+  - {scope: {path: "docs/civil/10-한정승인-뒤-청산.md"}, values: {title: "한정승인 뒤 청산: 공고부터 나눠 갚기까지", description: "한정승인 심판을 받은 뒤 신문 공고, 채권자 통지, 빚을 갚는 순서와 상속재산파산까지의 청산 안내. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/01-고소-절차.md"}, values: {title: "형사 고소 절차: 직접 하기", description: "형사 고소를 직접 할 때. 고소장 작성, 경찰서 접수, 고소인 조사, 불송치 이의신청까지의 절차입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/02-1-돈과-물건-범죄.md"}, values: {title: "죄명별 체크리스트 1: 돈과 물건에 관한 죄", description: "사기, 중고거래·전세사기, 횡령, 배임, 재물손괴, 절도, 공갈로 고소하기 전에 볼 요건과 증거 체크리스트. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/02-2-말과-신체-범죄.md"}, values: {title: "죄명별 체크리스트 2: 말과 신체, 생활에 관한 죄", description: "명예훼손, 모욕, 협박, 폭행·상해, 스토킹, 업무방해, 주거침입, 성범죄 고소 전 죄명별 체크리스트. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/02-죄명별-체크리스트.md"}, values: {title: "죄명별 체크리스트", description: "내 죄명의 고소기간과 공소시효를 한 표로 보고, 친고죄 같은 용어와 죄명별 항목을 찾아가는 안내. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/03-가상-사례.md"}, values: {title: "형사 고소 가상 사례", description: "중고거래 잠적, 안 갚는 빌려준 돈, 착오송금, 단톡방 욕설, 폭행의 가상 사례와 고소장 핵심 문장입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/README.md"}, values: {title: "시험 결과물: 이 저장소만 읽고 준비한 서류", description: "AI가 저장소 문서만 읽고 지어낸 사건의 서류를 준비한 시험 결과물 모음. 변호사 검토는 없습니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/보증금-2000만원.md"}, values: {title: "예시: 보증금 2,000만원 반환 준비 서류", description: "계약이 끝났는데 임대차 보증금을 못 받은 월세 세입자라는 지어낸 사건으로 AI가 서류를 준비한 시험 결과물. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/스토킹-전-연인.md"}, values: {title: "예시: 전 연인 스토킹 사건 준비 자료", description: "전 연인의 연락과 방문이 계속되는 지어낸 사건으로 AI가 만든 스토킹 고소 준비 자료 시험 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/승소-뒤-강제집행.md"}, values: {title: "예시: 판결금 받기 강제집행 준비 서류", description: "판결금을 못 받아 압류를 준비하는 지어낸 사건의 AI 시험 결과물. 채권압류 및 추심명령 신청서 초안 등입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/약식명령-정식재판청구.md"}, values: {title: "예시: 약식명령 정식재판청구 준비 서류", description: "모욕 벌금 약식명령을 받은 지어낸 사건으로 AI가 만든 정식재판청구 서류 시험 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/월세-연체-건물명도.md"}, values: {title: "예시: 월세 연체 건물명도 준비 서류", description: "월세를 밀리고 안 나가는 세입자를 둔 집주인이라는 지어낸 사건의 건물명도 서류 시험 결과물. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/임금-퇴직금-체불.md"}, values: {title: "예시: 밀린 월급·퇴직금 받기 준비 서류", description: "밀린 월급·퇴직금을 받으려는 지어낸 사건의 AI 시험 결과물. 노동청 진정, 지급명령, 소장 초안입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/중고거래-사기-95만원.md"}, values: {title: "예시: 중고 노트북 미배송 사기 준비 서류", description: "중고 노트북 돈을 보냈는데 물건이 안 온 지어낸 사건의 고소장·증거 정리 시험 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/지급명령을-받은-쪽.md"}, values: {title: "예시: 지급명령을 받은 쪽 대응 서류", description: "일부를 갚았는데 지급명령을 받은 지어낸 사건의 이의신청서·답변서 준비 시험 결과물입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/폭행-상해-코뼈-골절.md"}, values: {title: "예시: 코뼈 골절 폭행 피해 준비 자료", description: "폭행으로 코뼈가 부러진 지어낸 사건의 AI 시험 결과물. CCTV 보존, 고소장, 배상명령 초안입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/허위-글-인터넷-카페.md"}, values: {title: "예시: 인터넷 카페 허위 글 대응 서류", description: "지역 인터넷 카페에 가게 허위 글이 올라온 지어낸 사건으로 만든 고소 서류 시험 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-개인파산.md"}, values: {title: "시험 대화: 개인파산", description: "빚 독촉을 받으며 개인파산을 알아보는 상황. 사람과 사실을 지어내 AI로 시험한 상담 대화입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-개인회생.md"}, values: {title: "시험 대화: 개인회생", description: "빚과 월급 압류로 개인회생을 묻는 지어낸 사건의 AI 시험 대화. 먼저 볼 기한과 채점 보완점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-빌려준-돈.md"}, values: {title: "시험 대화: 빌려준 돈", description: "친구가 빌린 돈을 안 갚아 사기 고소를 고민하는 상황. 지어낸 사건으로 한 AI 시험 대화입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-산재-불승인.md"}, values: {title: "시험 대화: 산재 불승인", description: "일하다 다쳤는데 산재 불승인이라는 지어낸 사건의 AI 시험 대화. 불복 방법과 채점 보완점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-상가-권리금.md"}, values: {title: "시험 대화: 상가 권리금", description: "건물주가 새 임차인을 거절해 상가 권리금을 걱정하는 지어낸 사건으로 AI와 나눈 시험 대화입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-상속-한정승인.md"}, values: {title: "시험 대화: 상속 한정승인", description: "상속 재산 다툼과 아버지 빚, 한정승인·상속포기가 걱정되는 상황을 지어내 AI로 시험한 대화입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-쌍방폭행.md"}, values: {title: "시험 대화: 쌍방폭행", description: "쌍방폭행 피의자가 된 지어낸 사건의 AI 시험 대화. 조사 전 상담, CCTV 보존 요청, 채점 보완점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-영업정지.md"}, values: {title: "시험 대화: 영업정지", description: "미성년자 주류 판매로 영업정지를 앞둔 가게 주인이라는 지어낸 사건의 AI 시험 대화와 보완점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-운전면허-취소.md"}, values: {title: "시험 대화: 운전면허 취소", description: "면허 취소 통지서를 받은 생계형 운전자의 상황을 지어내 AI로 시험한 대화. 집행정지와 기한을 다룹니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-음주운전.md"}, values: {title: "시험 대화: 음주운전", description: "처음 음주운전에 걸려 형사 절차와 면허 처분을 묻는 지어낸 사건의 AI 시험 대화와 보완점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-이혼-양육비.md"}, values: {title: "시험 대화: 이혼 양육비", description: "이혼하며 양육비와 집 재산분할을 묻는 지어낸 사건의 AI 시험 대화. 먼저 할 일과 채점 보완점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-잘못을-인정한-피의자.md"}, values: {title: "시험 대화: 잘못을 인정한 피의자", description: "사람을 때려 선처를 구하고 싶은 피의자의 상황을 지어내 AI로 시험한 대화 결과물입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-전셋집-경매.md"}, values: {title: "시험 대화: 전셋집 경매", description: "살던 전셋집이 경매에 넘어간 세입자의 배당요구를 다룬 지어낸 사건의 AI 시험 대화입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-하지-않은-일로-고소당함.md"}, values: {title: "시험 대화: 하지 않은 일로 고소당함", description: "하지 않은 일로 사기 조사 연락을 받은 지어낸 사건의 AI 시험 대화. 경찰에 물을 것과 보완점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "examples/대화-학교폭력-지목된-학생.md"}, values: {title: "시험 대화: 학교폭력 지목된 학생", description: "자녀가 학폭 가해자로 신고당한 부모의 상황을 지어내 AI로 시험한 대화. 심의 전에 할 일을 다룹니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-계정도용-예시.md"}, values: {title: "고소장 예시: 계정 도용", description: "계정 도용·무단 로그인 피해 고소장 예시. 로그인 기록 저장, 비밀번호 변경, 증거자료 쓰는 법. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-교통사고-뺑소니-예시.md"}, values: {title: "고소장 예시: 교통사고·뺑소니", description: "교통사고 뺑소니 피해 고소장 작성 예시. 블랙박스·CCTV 보존, 합의 전에 볼 점도 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-명예훼손-모욕-예시.md"}, values: {title: "고소장 예시: 명예훼손·모욕(온라인)", description: "온라인 댓글·게시글 명예훼손·모욕 고소장 예시. 화면 저장, 글쓴이를 모를 때, 범죄사실 쓰기. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-배임-예시.md"}, values: {title: "고소장 예시: 배임(부동산 이중매매)", description: "부동산 이중매매처럼 배임으로 고소하려는 분을 위한 고소장 예시와 배임이 되기 어려운 경우. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-사기-예시.md"}, values: {title: "고소장 예시: 사기(중고거래)", description: "중고거래에서 돈만 받고 잠적했을 때 참고할 사기 고소장 작성 예시. 증거자료 목록을 담았습니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-성범죄-예시.md"}, values: {title: "고소장 예시: 성범죄(강제추행)", description: "강제추행 고소장 예시. 112·해바라기센터 등 도움받을 곳, 증거 보존, 피해 사실 적는 순서. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-스토킹-예시.md"}, values: {title: "고소장 예시: 스토킹", description: "반복되는 연락과 방문을 당할 때 쓰는 스토킹 고소장 예시. 날짜별 일람표, 보호조치 요청, 새 주소 보호. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-예시.md"}, values: {title: "고소장 양식 예시 (빈칸 채우기)", description: "고소장 양식이 필요할 때 쓰는 빈칸 채우기 예시. 고소취지, 범죄사실, 증거자료 칸을 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-절도-예시.md"}, values: {title: "고소장 예시: 절도", description: "휴대전화 등 물건을 도둑맞았을 때 쓰는 절도 고소장 예시. 카드 정지와 CCTV 보존 요청. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-주거침입-재물손괴-예시.md"}, values: {title: "고소장 예시: 주거침입과 재물손괴", description: "현관 앞까지 들어와 잠금장치를 부순 상황의 주거침입·재물손괴 고소장 예시와 CCTV 보존 요청. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-폭행-상해-예시.md"}, values: {title: "고소장 예시: 폭행·상해", description: "맞거나 다쳤을 때 참고할 폭행·상해 고소장 작성 예시. 진단서, CCTV 보존, 합의 주의점도 봅니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-협박-공갈-예시.md"}, values: {title: "고소장 예시: 협박·공갈", description: "협박 문자를 받았거나 겁을 주며 돈을 요구할 때의 협박·공갈 고소장 예시와 죄명 나누기. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/고소장-횡령-예시.md"}, values: {title: "고소장 예시: 횡령(모임 회비)", description: "모임 회비처럼 맡긴 돈을 마음대로 쓴 상대를 횡령으로 고소할 때의 고소장 예시와 증거 정리. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/반성문-탄원서-예시.md"}, values: {title: "반성문·탄원서 양식 예시", description: "형사사건 반성문·탄원서 양식 예시. 쓰면 안 되는 경우, 피해자 연락 주의, 일부 인정할 때. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/부당해고-구제신청서-예시.md"}, values: {title: "부당해고 구제신청서 양식 예시 (노동위원회)", description: "갑자기 해고됐을 때 노동위원회에 내는 부당해고 구제신청서 작성 예시. 낼 곳과 증거도 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-보험금-예시.md"}, values: {title: "소장 예시: 보험금 청구 (지급 거절·일부 지급)", description: "보험사가 고지의무 위반 등으로 보험금을 거절하거나 일부만 줄 때의 보험금 청구 소장 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/임금체불-진정서-예시.md"}, values: {title: "임금체불 진정서 양식 예시 (노동청)", description: "월급이나 퇴직금을 못 받아 노동청에 신고하려는 분을 위한 임금체불 진정서 예시와 증거, 기한. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/행정심판-학교폭력-피해학생-예시.md"}, values: {title: "행정심판청구서 예시: 학교폭력 피해학생", description: "학교폭력 가해학생 조치가 너무 가볍거나 없을 때 피해학생이 내는 행정심판청구서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/형사-사실조회신청서-예시.md"}, values: {title: "형사 사실조회신청서 양식 예시", description: "통화 내역이나 차량 출입 기록 같은 자료가 필요한 피고인이 법원에 내는 형사 사실조회신청서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  # 제목은 H1 에서 뽑히고 설명만 더하는 문서
+  - {scope: {path: "CONTRIBUTING.md"}, values: {description: "법률 안내서의 오타, 끊긴 링크, 틀린 설명을 알리거나 직접 고치려는 분을 위한 기여 방법과 올리면 안 되는 것. 법률 자문이 아닙니다."}}
+  - {scope: {path: "DISCLAIMER.md"}, values: {description: "이 저장소의 고소·소송 안내를 쓰기 전에 확인할 면책과 이용 조건. 틀릴 수 있는 범위와 본인이 확인할 일. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/AI-프롬프트.md"}, values: {description: "AI에게 내 상황을 말하고 소송·고소를 함께 준비할 때 붙여 넣는 프롬프트. 넣으면 안 되는 정보도 정리. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/admin/01-행정심판-절차.md"}, values: {description: "운전면허 취소·정지 처분을 다투는 행정심판 절차. 기한, 내는 곳, 청구서, 집행정지, 행정소송까지 정리했습니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/01-민사-절차.md"}, values: {description: "빌려준 돈이나 못 받은 돈을 직접 청구할 때. 시효, 가압류, 지급명령, 소액사건, 소장 접수 순서를 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/02-가상-사례.md"}, values: {description: "빌려준 돈, 중고거래 환불, 임대차보증금, 손해배상 소송을 지어낸 가상 사례로 따라가며 비용과 이자 보기. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/03-전자소송-따라하기.md"}, values: {description: "전자소송으로 지급명령이나 소장을 처음 내는 분을 위한 순서. 사용자 등록, 전자송달, 인지대·송달료, 보정명령. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/04-증거와-변론.md"}, values: {description: "민사소송 증거 번호와 증거설명서, 준비서면, 사실조회·문서제출명령, 변론기일에 할 일. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/05-판결-뒤-돈-받기.md"}, values: {description: "승소 판결을 받았는데 상대가 돈을 안 줄 때. 재산명시, 채권압류 및 추심명령, 배당요구 등 강제집행 안내입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/06-소장을-받았을-때.md"}, values: {description: "법원에서 소장, 지급명령, 이행권고결정, 가압류 결정을 받았을 때 기한표와 답변서 쓰는 법, 흔한 항변. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/07-민사-드문-경우.md"}, values: {description: "처분금지가처분, 사해행위취소, 담보취소, 소장 수정, 당사자 사망처럼 민사소송에서 드문 경우. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/08-개인회생-파산-신청.md"}, values: {description: "빚을 갚기 어려워 개인회생·개인파산을 알아보는 분께. 자격, 관할 법원, 절차, 면책 안 되는 빚을 정리했습니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/civil/09-가사-조정과-심판.md"}, values: {description: "이혼 조정신청, 이혼 뒤 재산분할·양육비 심판, 양육비를 안 줄 때 쓰는 직접지급명령과 이행명령. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/04-증거와-조사-대비.md"}, values: {description: "고소 증거 모으기, CCTV 보존 요청, 고소인 조사와 조서 확인, 불송치 이의신청까지 대비하는 법. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/05-고소당했을-때.md"}, values: {description: "고소당해 경찰 출석요구를 받았을 때 진술거부권, 변호인 도움, 조사 준비, 조서 확인, 약식명령과 합의. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/06-송치-뒤-피해자가-할-일.md"}, values: {description: "송치 통지를 받은 피해자가 할 일. 재판 기록 열람, 법정 진술, 공탁 의견, 범죄피해 구조금 안내입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/07-약식명령과-정식재판.md"}, values: {description: "약식명령·즉결심판을 받았을 때 정식재판 청구, 벌금 확정 뒤 할 일, 무죄 뒤 비용 보상. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/08-불송치와-불기소-불복.md"}, values: {description: "경찰 불송치, 검사 불기소, 항고기각 통지를 받았을 때 이의신청, 항고, 재정신청의 기한과 서식. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/09-배상명령과-형사조정.md"}, values: {description: "형사사건에서 피해 금액을 돌려받는 배상명령 신청과 형사조정. 대상 범죄와 민사소송을 함께 할 때. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/criminal/10-압수수색-체포-접근금지.md"}, values: {description: "압수수색 영장, 휴대전화 제출 요구, 체포·구속, 접근금지 결정을 겪는 피의자가 챙길 일입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/무료-창구.md"}, values: {description: "무료 법률상담이나 저비용 도움을 찾을 때. 대한법률구조공단, 소송구조, 지자체 상담, 분야별 분쟁조정 창구. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/법적-공식-찾아보기.md"}, values: {description: "판례 읽는 순서와 인용 문장, 여러 청구·죄명 묶기, 지연손해금 계산식과 민사·형사 풀이 예제. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/법적-공식.md"}, values: {description: "소장·고소장·답변서에 쓸 주장을 만드는 법. 요건사실과 구성요건에 내 사실을 대입하는 방법입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/소-제기-전-전략.md"}, values: {description: "소장이나 고소장을 내기 전에 시효, 상대의 재산, 사라질 증거, 가압류, 합의, 소송을 안 할 경우를 점검합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/시작하기.md"}, values: {description: "법원·경찰 서류를 받았거나 돈을 못 받았거나 고소당했을 때, 내 상황에 맞는 문서를 고르는 출발점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/시험에서-배운-것.md"}, values: {description: "내 소송·고소 서류를 내기 전에 볼 점검 항목. 가상 사건으로 AI가 서류를 만들어 시험하며 배운 것입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "docs/용어집.md"}, values: {description: "고소, 고발, 피의자, 피고인처럼 형사·민사·가사·행정 서류에서 만나는 법률 용어를 쉬운 말로 풀었습니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/가맹-해지무효-통지서와-소장-예시.md"}, values: {description: "가맹본부의 계약 해지를 다투거나 부풀린 예상매출로 손해를 본 가맹점주용 통지서와 소장 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/가압류신청서-예시.md"}, values: {description: "상대가 재산을 옮길까 걱정될 때 쓰는 부동산·예금 가압류 신청서와 가압류신청 진술서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/감정신청서-예시.md"}, values: {description: "누수 원인과 수리비처럼 전문가 판단이 필요할 때 내는 감정신청서 예시와 감정사항 쓰는 법. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/강제집행정지신청서-예시.md"}, values: {description: "항소나 청구이의를 하며 압류를 멈춰야 할 때 쓰는 강제집행정지 신청서 빈칸 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/개인회생-신청서류-예시.md"}, values: {description: "개인회생 개시신청서, 채권자목록, 재산목록, 수입지출목록, 진술서, 변제계획안을 채워 보는 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/국선변호인-선정청구서-예시.md"}, values: {description: "변호사를 선임할 돈이 없는 피고인이 내는 국선변호인 선정청구서 예시와 해당하는 경우. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/금융분쟁조정신청서-예시.md"}, values: {description: "보험사가 보험금 지급을 거절했을 때 금융감독원에 내는 금융분쟁조정신청서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/금지명령-신청서-예시.md"}, values: {description: "개인회생을 신청하면서 개시결정 전의 압류나 경매를 막으려 할 때 보는 금지명령·중지명령 신청서 예시와 고르는 법. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/기일변경신청서-예시.md"}, values: {description: "재판 날에 못 나갈 때의 기일변경·영상재판 신청서와 변론이 끝난 뒤 새 증거가 나왔을 때의 변론재개신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/내용증명-예시.md"}, values: {description: "빌려준 돈, 임대차 해지, 보증금 반환, 안 온 물건에 쓰는 내용증명 문구 예시와 보낼 때 주의점입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/담보취소신청서-예시.md"}, values: {description: "가압류·가처분·강제집행정지 때 공탁한 담보를 돌려받으려는 분을 위한 담보취소 신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/답변서-예시.md"}, values: {description: "소장을 받았거나 지급명령에 이의한 뒤 내는 민사 답변서 예시. 인정·부인과 항변 쓰는 법. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/답변서-항변-예시.md"}, values: {description: "소장이나 지급명령을 받았는데 이미 갚았거나 오래된 빚일 때. 소멸시효·변제 항변 답변서 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/문서제출명령신청서-예시.md"}, values: {description: "상대나 제3자가 가진 장부 같은 문서를 소송에서 받아 보려 할 때의 문서제출명령 신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/배당요구신청서-예시.md"}, values: {description: "전셋집이 경매에 넘어갔을 때 세입자가 쓰는 권리신고 및 배당요구신청서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/배상명령신청서-예시.md"}, values: {description: "상대가 형사재판에 넘겨진 뒤 치료비·위자료 등을 청구하는 배상명령 신청서 예시와 주의할 점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/불송치-이의신청서-예시.md"}, values: {description: "경찰의 불송치 통지를 받고 다툴 때 쓰는 이의신청서 예시와 이유 쓰는 법, 낼 곳. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/사실조회신청서-예시.md"}, values: {description: "전화번호나 계좌번호만 아는 상대의 이름과 주소를 소송에서 찾는 사실조회·금융거래정보 신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/사전처분신청서-예시.md"}, values: {description: "이혼 소송·조정 중 임시 양육비, 임시 양육자, 면접교섭을 정해 달라는 사전처분신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/산재-심사청구서-예시.md"}, values: {description: "산재 불승인 결정을 받은 분을 위한 산재 심사청구서 예시. 내는 곳, 기한, 재심사청구로 바꿔 쓰기. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/상속재산분할심판청구서-예시.md"}, values: {description: "상속인끼리 재산 분할 협의가 안 될 때 쓰는 상속재산분할 심판청구서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/상속포기-한정승인-신고서-예시.md"}, values: {description: "돌아가신 가족의 빚이 걱정될 때 쓰는 상속포기·한정승인 신고서 예시와 고르는 법. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-건물인도-예시.md"}, values: {description: "월세를 밀린 세입자에게 집이나 가게를 비워 달라는 건물인도 소장 예시와 상황별 청구취지. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-권리금-예시.md"}, values: {description: "임대인 때문에 상가 권리금을 못 받게 됐을 때 쓰는 권리금 회수 방해 손해배상 소장 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-대여금-예시.md"}, values: {description: "차용증 없이 빌려준 돈을 못 받았을 때 보는 대여금 소장 예시. 소멸시효, 낼 법원, 흔한 실수. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-매매대금-해제-예시.md"}, values: {description: "돈을 냈는데 물건이 안 오거나 하자가 있어 계약을 해제하고 낸 돈을 청구하는 매매대금 반환 소장 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-배당이의-예시.md"}, values: {description: "경매 배당표가 틀렸다고 배당기일에 이의한 세입자를 위한 배당이의의 소 소장 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-보증금-예시.md"}, values: {description: "전세·월세 보증금을 돌려받는 임대차보증금 반환 소장 예시. 집을 비운 경우와 아직 사는 경우. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-손해배상-예시.md"}, values: {description: "폭행, 교통사고, 누수, 인터넷 글 피해를 청구할 때 보는 손해배상 소장 예시. 피고가 여럿인 경우 포함. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-예시.md"}, values: {description: "민사 소장 양식이 필요할 때 쓰는 빈칸 채우기 예시. 청구취지, 청구원인, 낼 법원을 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-이혼-재산분할-예시.md"}, values: {description: "이혼·재산분할·양육비를 청구하는 소장 예시. 낼 가정법원과 상대 재산을 모를 때의 신청. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-임금-예시.md"}, values: {description: "밀린 월급과 퇴직금을 받기 위한 임금 소장 예시와 퇴직금 계산, 대지급금 먼저 확인하기. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-청구이의-예시.md"}, values: {description: "이미 갚은 빚으로 예금이 압류됐거나 남의 빚에 내 물건이 압류됐을 때 쓰는 청구이의·제3자이의 소장 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/소장-추심금-예시.md"}, values: {description: "통장·월급을 압류했는데 은행이나 회사가 돈을 안 줄 때 쓰는 추심금 소장 예시와 소송고지. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/양육비-이행명령신청서-예시.md"}, values: {description: "정해진 양육비를 상대방이 안 줄 때 가정법원에 내는 양육비 이행명령신청서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/양형자료-목록-예시.md"}, values: {description: "형사사건에서 선처를 구하며 낼 반성문·탄원서 등 양형자료 제출서 예시와 내기 전 주의점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/운전면허-이의신청서-예시.md"}, values: {description: "음주 등으로 운전면허 취소 처분을 받고 정지로 감경을 구할 때 쓰는 이의신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/이용자-정보제공청구서-예시.md"}, values: {description: "악성 글 작성자를 모를 때 이름과 주소를 알려 달라고 내는 이용자 정보 제공청구서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/이혼-뒤-재산분할-양육비-심판청구서-예시.md"}, values: {description: "이미 이혼한 뒤 재산분할이나 양육비를 처음 정해 달라고 할 때의 가정법원 심판청구서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/이혼조정신청서-예시.md"}, values: {description: "이혼조정을 직접 신청할 때 참고할 신청서 예시. 양육비, 재산분할, 위자료 항목을 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/임차권등기명령신청서-예시.md"}, values: {description: "보증금을 못 받고 이사해야 할 때 쓰는 임차권등기명령신청서 예시. 짐을 빼기 전 확인할 일. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/재산분할-재산목록-예시.md"}, values: {description: "이혼 재산분할에 붙일 재산목록 작성 예시. 상대방 재산을 모를 때의 방법도 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/재정신청서-예시.md"}, values: {description: "불기소 처분에 대한 항고가 기각됐을 때 쓰는 재정신청서 예시. 낼 곳과 이유 적기, 비용 위험. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/점유이전금지가처분신청서-예시.md"}, values: {description: "세입자가 집을 다른 사람에게 넘기지 못하게 묶는 점유이전금지가처분 신청서 예시와 결정 뒤 할 일. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/정식재판청구서-예시.md"}, values: {description: "벌금 약식명령을 받고 다투려는 분을 위한 정식재판청구서 작성 예시. 낼 곳과 주의점을 안내합니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/준비서면-예시.md"}, values: {description: "상대 주장에 반박할 때 쓰는 민사 준비서면 예시. 인정·부인 정리와 증거 번호 붙이기. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/증거보전신청서-예시.md"}, values: {description: "CCTV 영상이 곧 지워질 때 법원에 내는 증거보전 신청서 예시. 보존 요청 문자와 낼 법원. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/증거설명서-예시.md"}, values: {description: "소장이나 준비서면에 붙인 갑호증을 정리해 내는 증거설명서 예시. 번호 맞추기와 흔한 실수. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/증인신청서-예시.md"}, values: {description: "민사 소송에서 증인을 부를 때 쓰는 증인신청서와 증인신문사항 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/지급명령-이의신청서-예시.md"}, values: {description: "법원에서 지급명령을 받았을 때 내는 이의신청서 예시. 받은 날 확인과 뒤이은 답변서. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/지급명령신청서-예시.md"}, values: {description: "빌려준 돈, 보증금, 임금, 물건값을 지급명령으로 청구할 때 빈칸을 채우는 지급명령신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/진술서-예시.md"}, values: {description: "피해자나 목격자가 경찰 등에 낼 진술서 작성 예시. 직접 본 것과 들은 것을 나눠 쓰는 법입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/집행정지신청서-행정심판-예시.md"}, values: {description: "운전면허 취소·정지의 효력을 행정심판 중 멈춰 달라는 집행정지신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/채권압류및추심명령신청서-예시.md"}, values: {description: "판결이나 지급명령 뒤에도 돈을 안 줄 때 예금·급여를 압류하는 채권압류 및 추심명령 신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/청구취지변경신청서-예시.md"}, values: {description: "소송 중 청구 금액이나 내용이 바뀔 때 쓰는 청구취지 및 청구원인 변경신청서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/파산-면책-신청서-예시.md"}, values: {description: "개인파산과 면책을 함께 신청할 때 참고할 신청서, 진술서, 채권자목록, 재산목록 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/피고인-의견서-예시.md"}, values: {description: "공소장 부본을 받은 피고인이 인정 여부와 의견을 적어 내는 의견서 예시. 기록 열람 신청 문장 포함. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/피의자-의견서-예시.md"}, values: {description: "폭행·상해로 고소당한 피의자가 경찰이나 공소청에 내는 의견서 예시. 부인, 방어, 몸싸움, 인정별 문안. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/피해자-의견서-예시.md"}, values: {description: "형사사건 피해자가 통지 신청, 공탁 의견, 항소 요청, 검사 면담 신청을 할 때 쓰는 의견서 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/피해자보호명령-청구서-예시.md"}, values: {description: "가정폭력 피해자가 법원에 직접 접근금지 같은 보호를 구하는 피해자보호명령 청구서 예시. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/학교폭력-심의위원회-의견서-예시.md"}, values: {description: "학교폭력 심의위원회를 앞둔 피해학생·지목된 학생 쪽 의견서 예시와 내기 전 주의점. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/합의서-처벌불원서-예시.md"}, values: {description: "형사 합의를 앞두고 있을 때 볼 합의서, 처벌불원서, 고소취소장 작성 예시와 서명 전 주의점입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/항고장-예시.md"}, values: {description: "검사의 불기소 통지를 받은 고소인·고발인을 위한 항고장 예시. 내는 곳과 불기소 이유별 답하는 법. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/항소이유서-예시.md"}, values: {description: "민사 1심에서 지고 항소했을 때 쓰는 항소이유서 작성 예시. 기간 연장 신청 문장도 있습니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/항소장-예시.md"}, values: {description: "민사·이혼 1심 판결에 불복할 때 쓰는 항소장 예시. 받은 날 확인, 낼 법원, 일부 패소 때. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/행정소송-소장-예시.md"}, values: {description: "산재 불승인, 영업정지, 운전면허 처분을 취소해 달라는 행정소송 소장 예시와 집행정지. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/행정심판-영업정지-학교폭력-예시.md"}, values: {description: "영업정지 처분이나 학교폭력 가해학생으로 받은 조치를 다툴 때 쓰는 행정심판청구서와 집행정지신청서 작성 예시입니다. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/행정심판청구서-예시.md"}, values: {description: "음주운전 등으로 면허 취소·정지를 받았을 때 빈칸을 채우는 행정심판청구서 예시와 집행정지 안내. 법률 자문이 아닙니다."}}
+  - {scope: {path: "templates/형사-항소장-예시.md"}, values: {description: "형사 1심 판결에 불복해 항소하려는 분을 위한 항소장 예시. 기한 세는 법과 항소이유서 안내. 법률 자문이 아닙니다."}}

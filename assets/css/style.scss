@@ -3,6 +3,6 @@
 
 @import "{{ site.theme }}";
 
-/* 휴대전화에서 한글 표의 칸이 한두 글자 폭으로 눌리지 않게 낱말 단위로 줄바꿈한다. 넘치면 표가 가로로 밀린다. */
-.markdown-body table th,
-.markdown-body table td { word-break: keep-all; }
+/* 휴대전화에서 한글이 낱말 가운데서 끊기지 않게 한다. 주소처럼 긴 글자는 끊어서 화면을 넘지 않게 한다.
+   넘치는 표는 가로로 밀린다. */
+.markdown-body { word-break: keep-all; overflow-wrap: break-word; }

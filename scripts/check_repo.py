@@ -7,7 +7,7 @@
 맨 위 "급하면 이것만" 표에 칸이 빠진 사례 파일,
 600줄이 넘는 문서와 500자가 넘는 줄(examples 제외), 앞줄에 붙은 목록 줄,
 "법률 자문이 아닙니다" 문구가 없는 문서,
-_config.yml 에 검색 제목이 없는 사례와 없는 파일을 가리키는 줄,
+_config.yml 에 검색 제목이 없는 사례, 검색 설명이 없는 문서, 없는 파일을 가리키는 줄,
 표 앞이나 뒤에 빈 줄이 없는 곳(웹페이지에서 표가 글자로 보인다).
 문제가 있으면 종료 코드 1.
 조문·판례 인용은 verify_citations.py 가 따로 검사한다.
@@ -77,8 +77,17 @@ def main():
                 if f"| **{k}" not in text[f]:
                     bad.append(f"급하면 표에 '{k}' 칸 없음: {f}")
     config = open("_config.yml", encoding="utf-8").read()
-    titled = set(re.findall(r'^ *- .*path: "([^"]+)"\}, values: \{title:', config, re.M))
-    bad += [f"_config.yml 이 없는 파일을 가리킴: {f}" for f in sorted(titled - set(files))]
+    rows = re.findall(r'^  - \{scope: \{path: "([^"]+)"\}, values: \{(?:title: "([^"]*)"(?:, (?=description)|(?=\})))?(?:description: "([^"]*)")?\}\}$', config, re.M)
+    if len(rows) != len(re.findall(r"^(?!\s*#).*\bscope:", config, re.M)):
+        bad.append("_config.yml 에 형식이 다른 줄이 있음")
+    paths = [f for f, _, _ in rows]
+    titled = {f for f, title, _ in rows if title}
+    described = {f for f, _, desc in rows if desc}
+    bad += [f"_config.yml 이 없는 파일을 가리킴: {f}" for f in sorted(set(paths) - set(files))]
+    bad += [f"_config.yml 에 두 번 나옴: {f}" for f in sorted(set(paths)) if paths.count(f) > 1]
+    # 첫 화면(README)은 사이트 공통 설명을 쓰고, AGENTS.md 와 skills/ 는 사이트에 나가지 않는다.
+    bad += [f"_config.yml 에 검색 설명 없음: {f}" for f in files
+            if f not in described and f not in ("README.md", "AGENTS.md") and not f.startswith("skills/")]
     bad += [f"_config.yml 에 검색 제목 없음: {f}" for f in files if f.startswith("cases/") and f not in titled]
     for f in files:
         body = FENCE.sub(lambda m: re.sub(r"[^\n]+", "x", m.group()), text[f]).split("\n")
