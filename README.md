@@ -1,6 +1,6 @@
 # 나홀로 고소·소송 안내
 
-기준일: 2026-12-29
+기준일: 2026-12-30
 
 **바로 가기:** [급할 때](#급할-때-바로-가기) · [내 상황 고르기](docs/시작하기.md#내-상황-고르기) · [AI와 같이 하기](#바로-시작하기) · [서식 예시](#서식-예시) · [모르는 말](docs/용어집.md)
 
@@ -39,14 +39,14 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 내 상황: 친구가 300만원을 빌려 가서 안 갚아요.
 ```
 
-| 쓰는 앱 | 시작하는 법 (공식 안내를 2026-12-28에 확인) |
+| 쓰는 앱 | 시작하는 법 (공식 안내는 2026-12-28에 확인, ChatGPT와 Gemini는 2026-12-30에 직접 시험) |
 |---|---|
 | Claude | 입력창의 "+"에서 웹 검색을 켜고 붙여 넣습니다. 켜야 주소를 엽니다. 아이폰은 설정의 Capabilities(기능)에서 켭니다. 안드로이드는 "+"에 없으면 "More(더보기)"를 누릅니다. 켜는 단추가 없는 새 화면이면 그대로 붙여 넣습니다([안내](https://support.claude.com/en/articles/10684626-enabling-and-using-web-search)) |
-| ChatGPT | 그대로 붙여 넣습니다. "+"에서 웹 검색을 고를 수도 있습니다. 붙여 넣은 주소를 여는지는 **확인 필요**([웹 검색 안내](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt)에 없음). 무료는 파일을 하루 3개까지 올립니다([안내](https://help.openai.com/en/articles/8555545-file-uploads-faq)) |
-| Gemini | 그대로 붙여 넣습니다. 주소를 여는지는 **확인 필요**(공식 안내를 찾지 못함). 파일은 올릴 수 있습니다([안내](https://support.google.com/gemini/answer/14903178?hl=en)) |
+| ChatGPT | 그대로 붙여 넣습니다. 무료 계정으로 한 번 해 보니 주소를 열고 규칙대로 답했습니다(일부 문서는 열지 못했다고 했습니다). 못 열었다고 하면 "+"에서 웹 검색을 고르고 다시 붙여 넣습니다([안내](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt)). 무료는 파일을 하루 3개까지 올립니다([안내](https://help.openai.com/en/articles/8555545-file-uploads-faq)) |
+| Gemini | **위의 글 대신 [규칙 상자](docs/AI-프롬프트.md#ai가-읽을-규칙)를 통째로 복사해 내 상황과 함께 붙여 넣으세요.** 무료 계정으로 해 보니 주소를 열지 못했고, 상자를 붙이니 첫 답은 규칙대로 했지만 저장소 문서는 읽지 못했다고 했습니다. [내 상황 고르기](docs/시작하기.md#내-상황-고르기)에서 찾은 문서도 파일로 올리거나 복사해 붙여 넣으세요([안내](https://support.google.com/gemini/answer/14903178?hl=en)) |
 | Claude Code | [한 줄로 설치](#ai와-함께-쓰기)하고 내 상황을 말합니다 |
 
-**AI가 주소를 못 열면** [AI가 읽을 규칙](docs/AI-프롬프트.md#ai가-읽을-규칙)의 상자를 통째로 복사해 내 상황과 함께 붙여 넣으세요. 휴대전화에서는 이쪽이 쉽습니다. 컴퓨터라면 [릴리스](https://github.com/seunggabi/self-lawsuit-kr/releases)에서 묶음(zip)을 받아 풀고, 내 상황의 파일 **하나만** 올리세요. 긴 파일은 AI가 다 못 읽을 수 있으니, 읽지 못한 부분이 있는지 물어보세요. 이 표는 안내 글만 읽고 썼고, 어느 앱에서도 직접 해 보지 않았습니다. 화면과 한도는 바뀔 수 있습니다.
+**AI가 주소를 못 열면** [AI가 읽을 규칙](docs/AI-프롬프트.md#ai가-읽을-규칙)의 상자를 통째로 복사해 내 상황과 함께 붙여 넣으세요. 휴대전화에서는 이쪽이 쉽습니다. 컴퓨터라면 [릴리스](https://github.com/seunggabi/self-lawsuit-kr/releases)에서 묶음(zip)을 받아 풀고, 내 상황의 파일 **하나만** 올리세요. 긴 파일은 AI가 다 못 읽을 수 있으니, 읽지 못한 부분이 있는지 물어보세요. ChatGPT는 한 번, Gemini는 세 번, 컴퓨터 웹 화면에서만 해 봤고, Claude와 휴대전화 앱은 안내 글만 읽고 썼습니다. 화면과 한도는 바뀔 수 있고, 같은 앱도 때에 따라 다르게 답할 수 있습니다.
 
 **꼭 지킬 것 두 가지**
 
