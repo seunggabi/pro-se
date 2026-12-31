@@ -81,7 +81,8 @@ def main():
                     bad.append(f"급하면 표에 '{k}' 칸 없음: {f}")
     config = open("_config.yml", encoding="utf-8").read()
     rows = re.findall(r'^  - \{scope: \{path: "([^"]+)"\}, values: \{(?:title: "([^"]*)"(?:, (?=description)|(?=\})))?(?:description: "([^"]*)")?\}\}$', config, re.M)
-    if len(rows) != len(re.findall(r"^(?!\s*#).*\bscope:", config, re.M)):
+    # path 가 "" 인 줄은 모든 문서에 같은 공유 그림을 넣는 줄이라 세지 않는다.
+    if len(rows) != len(re.findall(r'^(?!\s*#)(?!.*\{path: ""\}).*\bscope:', config, re.M)):
         bad.append("_config.yml 에 형식이 다른 줄이 있음")
     paths = [f for f, _, _ in rows]
     titled = {f for f, title, _ in rows if title}

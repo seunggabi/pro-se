@@ -16,6 +16,8 @@ exclude: [scripts, skills, hooks, .claude-plugin, AGENTS.md]
 # path 는 파일 이름과 똑같아야 한다(틀리면 조용히 무시된다). 문서를 새로 만들면 한 줄 더한다(check_repo.py 가 빠진 것을 잡는다).
 # 설명에는 금액·기한 숫자와 결과를 약속하는 말을 넣지 않는다.
 defaults:
+  # 링크를 보냈을 때 나오는 그림(모든 문서 공통)
+  - {scope: {path: ""}, values: {image: {path: "/assets/img/og.png", width: 1200, height: 630, alt: "나홀로 고소·소송. 절차, 기한, 증거, 서식 예시를 순서대로 따라가요. 법률 자문이 아닙니다"}}}
   # 사례: 행정
   - {scope: {path: "cases/admin/산재-불승인.md"}, values: {title: "산재 불승인 불복: 심사청구·재심사청구와 기한", description: "산재 신청이 불승인됐을 때 다투는 법. 쟁점, 판례, 낼 곳, 증거, 기한을 정리했습니다. 법률 자문이 아닙니다."}}
   - {scope: {path: "cases/admin/영업정지.md"}, values: {title: "음식점 영업정지 구제: 청소년 주류 판매", description: "청소년에게 술을 팔았다는 이유로 영업정지를 앞둔 사장님용. 쟁점, 판례, 낼 곳, 증거, 기한. 법률 자문이 아닙니다."}}
