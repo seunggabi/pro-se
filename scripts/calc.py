@@ -39,15 +39,22 @@ def stamp_raw(v):
 
 
 def stamps(v):
-    base = stamp_raw(v)
+    if v <= 0:
+        raise SystemExit("금액은 0보다 커야 합니다.")
+    base = stamp_raw(Fraction(v))
     # ponytail: 배수 적용 뒤 끝수 처리 순서는 조문에 명시가 없다. 납부 화면과 다르면 화면이 맞다.
-    rows = {"소장": base, "지급명령": base / 10, "항소장": base * 1.5, "상고장": base * 2}
+    rows = {"소장": base, "지급명령": base / 10, "항소장": base * Fraction(3, 2), "상고장": base * 2}
     # 전자 제출은 종이 인지액의 9/10, 100원 미만 버림(1,000원이면 900원). docs/civil/01 의 표와 같은 방법.
-    return {k: (floor100(x), int(floor100(x) * 0.9) // 100 * 100) for k, x in rows.items()}
+    return {k: (floor100(x), floor100(x) * 9 // 1000 * 100) for k, x in rows.items()}
 
 
 def interest(principal, start, end, rate):
     # 시작일과 끝 날을 모두 넣어 센다. 연 365일 기준(윤년 처리는 법원마다 다를 수 있다).
+    if start > end:
+        raise SystemExit("끝 날은 시작일보다 빠를 수 없습니다.")
+    rate = Fraction(str(rate))
+    if principal <= 0 or rate < 0:
+        raise SystemExit("금액은 0보다 커야 하고 이율은 0 이상이어야 합니다.")
     days = (end - start).days + 1
     return days, int(principal * rate / 100 * days / 365)
 
@@ -111,6 +118,7 @@ def calendar_file(day):
 
 
 def demo():
+    assert interest(1_000_000, date(2026, 1, 1), date(2026, 3, 14), 4.1) == (73, 8200)
     assert stamps(950_000)["소장"] == (4700, 4200)
     assert stamps(20_000_000)["소장"] == (95000, 85500)
     assert stamps(100_000)["소장"] == (1000, 900)
@@ -131,15 +139,13 @@ def demo():
     assert weekday_before(date(2027, 3, 14)) == date(2027, 3, 12)
 
 
-if __name__ == "__main__":
-    demo()
-    a = sys.argv[1:]
+def main(a):
     if len(a) == 2 and a[0] == "인지":
         print("서류        종이      전자")
         for k, (paper, elec) in stamps(int(a[1])).items():
             print(f"{k:<8}{paper:>10,}{elec:>10,}")
     elif len(a) == 5 and a[0] == "이자":
-        d, won = interest(int(a[1]), date.fromisoformat(a[2]), date.fromisoformat(a[3]), float(a[4]))
+        d, won = interest(int(a[1]), date.fromisoformat(a[2]), date.fromisoformat(a[3]), Fraction(a[4]))
         print(f"{d}일, 연 {a[4]}%: {won:,}원")
     elif len(a) >= 5 and len(a) % 3 == 2 and a[0] == "충당" and all(k in ("갚음", "이율") for k in a[5::3]):
         extra = list(zip(a[5::3], map(date.fromisoformat, a[6::3]), a[7::3]))
@@ -161,3 +167,13 @@ if __name__ == "__main__":
             print("달력 파일:", a[3])
     else:
         print(__doc__)
+        if a:
+            raise SystemExit(2)
+
+
+if __name__ == "__main__":
+    demo()
+    try:
+        main(sys.argv[1:])
+    except (ValueError, OverflowError, ZeroDivisionError):
+        raise SystemExit("금액과 이율은 숫자, 날짜는 YYYY-MM-DD로 입력하세요.") from None
