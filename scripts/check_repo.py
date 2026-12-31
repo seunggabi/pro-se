@@ -61,6 +61,16 @@ def main():
     for f in files:
         if f.startswith(("docs/", "cases/", "templates/")) and f not in linked:
             bad.append(f"README 에 없음: {f}")
+        if f.startswith(("docs/", "cases/", "templates/", "examples/")):
+            if not re.match(r"# [^\n]+\n\n\*기준일 \d{4}-\d{2}-\d{2}\*\n\n", text[f]):
+                bad.append(f"제목과 기준일 순서 확인: {f}")
+        if f.startswith("templates/"):
+            nav = text[f].split("\n\n", 3)
+            if len(nav) < 3 or not re.fullmatch(
+                r"\*\*\[쓰기 전에\]\(#쓰기-전에\) · \[서식 보기\]\(#[^)]+\) · "
+                r"\[마지막 확인\]\(#(?:내기-전-확인|보낼-때)\)\*\*", nav[2]
+            ):
+                bad.append(f"서식 바로 가기 확인: {f}")
         if f.startswith("templates/") and "공식 서식과 대조" not in text[f]:
             bad.append(f"대조 줄 없음: {f}")
         if f.startswith("cases/") and "내 사실 대입표" not in text[f]:
