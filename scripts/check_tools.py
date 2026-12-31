@@ -1,0 +1,138 @@
+"""저장소 루트에서 Playwright와 Chromium을 설치한 뒤 python3 scripts/check_tools.py"""
+import datetime
+import os
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from playwright.sync_api import sync_playwright
+
+import calc
+import check_repo
+
+
+def run(pw, address):
+    b = pw.chromium.launch(channel=os.getenv("CHROME_CHANNEL"), headless=True)
+    p = b.new_page(viewport={"width": 375, "height": 820})
+    p.set_default_timeout(3500)
+    errors = []
+    net = []
+    p.on("pageerror", lambda e: errors.append(str(e)))
+    p.on("request", lambda r: net.append(r.url))
+    p.goto(address, wait_until="networkidle")
+
+    net.clear()
+
+    def fit():
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+    def tab(name):
+        p.click('nav a[href="#' + name + '"]')
+        p.wait_for_selector("#" + name + ":visible")
+        fit()
+
+    def links():
+        for url in p.locator("a").evaluate_all("els=>els.map(e=>e.href)"):
+            u = urlsplit(url)
+            path = unquote(u.path).lstrip("/")
+            if not path or path.startswith("tools/"):
+                continue
+            md = Path(path).with_suffix(".md")
+            assert md.is_file(), url
+            if u.fragment:
+                assert unquote(u.fragment) in check_repo.anchors(md.read_text()), url
+
+    for r in ["loan", "rent", "defense", "fraud", "debt", "other", "notice"]:
+        p.select_option("#route", r)
+        links()
+        fit()
+    for k in ["claim", "order", "notice"]:
+        p.select_option("#paper", k)
+        links()
+    tab("tasks")
+    p.locator("#items input").first.check()
+    assert p.inner_text("#score").startswith("1 /")
+    tab("guide")
+    p.select_option("#route", "loan")
+    tab("tasks")
+    assert p.inner_text("#score").startswith("0 /")
+    tab("calc")
+
+    def go():
+        p.click("#calculator button")
+        return p.inner_text("#result")
+
+    p.fill("#amount", "1,000,000")
+    p.fill("#start", "2026-01-01")
+    p.fill("#end", "2026-03-14")
+    p.fill("#rate", "4.1")
+    assert "8,200원" in go()
+    p.fill("#end", "2025-02-01")
+    assert "빠를" in go()
+    p.select_option("#mode", "stamp")
+    for n in [1, 950000, 9999999, 10000000, 99999999, 100000000, 999999999, 1000000000, 1234567891011]:
+        p.fill("#amount", str(n))
+        assert go() == "\n".join(f"{k} · 종이 {v:,}원 / 전자 {e:,}원" for k, (v, e) in calc.stamps(n).items())
+    p.select_option("#mode", "period")
+    for d, n, u in [
+        ("2026-09-30", 3, "개월"),
+        ("2026-01-31", 3, "개월"),
+        ("2024-01-30", 1, "개월"),
+        ("2026-11-29", 3, "개월"),
+        ("2026-12-14", 2, "주"),
+        ("2026-12-14", 60, "일"),
+    ]:
+        p.fill("#start", d)
+        p.fill("#count", str(n))
+        p.select_option("#unit", u)
+        assert str(calc.deadline(datetime.date.fromisoformat(d), str(n) + u)) in go()
+    tab("draft")
+    p.fill(
+        "#text", "[ ]\n2026-02-29\n2024년 2월 29일\nsample@example.invalid\n010-0000-0000\n000000-1000000"
+    )
+    p.click("#check")
+    out = p.inner_text("#findings")
+    assert "3행" not in out and all(str(i) + "행" in out for i in [1, 2, 4, 5, 6]), out
+    p.click("#mask")
+    assert p.input_value("#text").count("[가림]") == 3
+    p.click("#clear")
+    assert not p.input_value("#text")
+    p.fill("#text", "x" * 100001)
+    for button in ["#check", "#mask"]:
+        p.click(button)
+        assert "10만 자" in p.inner_text("#findings") and len(p.input_value("#text")) == 100001
+    tab("calc")
+    p.select_option("#mode", "stamp")
+    p.fill("#amount", "1" * 19)
+    assert "18자리" in go()
+    p.select_option("#mode", "period")
+    p.fill("#count", "1" * 6)
+    assert "5자리" in go()
+    assert not net, net
+    tab("draft")
+    p.fill("#text", "draft")
+    p.reload()
+    assert p.input_value("#text") == ""
+    for width in [320, 1280]:
+        p.set_viewport_size({"width": width, "height": 900})
+        for section in ["guide", "calc", "draft", "tasks"]:
+            tab(section)
+    assert (
+        not errors
+        and [url for url in net if urlsplit(url).path not in ["/", "/style.css", "/guide.js"]] == []
+    ), (errors, net)
+    print("browser PASS")
+    b.close()
+
+
+if __name__ == "__main__":
+    handler = partial(SimpleHTTPRequestHandler, directory="tools")
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as httpd:
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            with sync_playwright() as playwright:
+                run(playwright, f"http://127.0.0.1:{httpd.server_port}/")
+        finally:
+            httpd.shutdown()
