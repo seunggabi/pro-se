@@ -1,5 +1,6 @@
 """저장소 루트에서 Playwright와 Chromium을 설치한 뒤 python3 scripts/check_tools.py"""
 import datetime
+import json
 import os
 import threading
 from functools import partial
@@ -11,6 +12,8 @@ from playwright.sync_api import sync_playwright
 
 import calc
 import check_repo
+
+CASES = json.loads(Path(__file__).with_name("calc_cases.json").read_text(encoding="utf-8"))
 
 
 def run(pw, address):
@@ -64,17 +67,21 @@ def run(pw, address):
         p.click("#calculator button")
         return p.inner_text("#result")
 
-    p.fill("#amount", "1,000,000")
+    for case in CASES["interest"]:
+        p.fill("#amount", f"{case['principal']:,}")
+        for field in ("start", "end", "rate"):
+            p.fill("#" + field, case[field])
+        result = " ".join(go().split())
+        assert result == f"{case['days']}일 동안의 이자 {case['won']:,}원", (case, result)
     p.fill("#start", "2026-01-01")
-    p.fill("#end", "2026-03-14")
-    p.fill("#rate", "4.1")
-    assert "8,200원" in go()
     p.fill("#end", "2025-02-01")
     assert "빠를" in go()
     p.select_option("#mode", "stamp")
-    for n in [1, 950000, 9999999, 10000000, 99999999, 100000000, 999999999, 1000000000, 1234567891011]:
-        p.fill("#amount", str(n))
-        assert go() == "\n".join(f"{k} · 종이 {v:,}원 / 전자 {e:,}원" for k, (v, e) in calc.stamps(n).items())
+    for case in CASES["stamps"]:
+        p.fill("#amount", str(case["amount"]))
+        result = go()
+        expected = [f"{k} · 종이 {v:,}원 / 전자 {e:,}원" for k, (v, e) in case["expected"].items()]
+        assert result.splitlines() == expected, (case, result)
     p.select_option("#mode", "period")
     for d, n, u in [
         ("2026-09-30", 3, "개월"),
