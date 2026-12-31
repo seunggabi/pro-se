@@ -16,6 +16,15 @@ class LawTest(unittest.TestCase):
         self.assertIsNone(v.article(future, "제47조"))
         self.assertIsNone(v.article(current, "제47조의2"))
 
+    def test_scheduled_citation(self):
+        future = "제1조(예정) 90일 [시행일: 2027. 4. 22.] 제1조"
+        current = "제1조(현행) 30일"
+        for text in (future, future + " " + current):
+            self.assertEqual(v.cited_article(text, "제1조", "**2027-04-22부터** 시행"), (future, "2027-04-22"))
+            self.assertEqual(v.cited_article(text, "제1조", "2027-04-23부터 시행"), (None, None))
+        self.assertEqual(v.cited_article(future, "제1조", "시행 뒤"), (None, None))
+        self.assertEqual(v.cited_article(future + " " + current, "제1조", ""), (current, None))
+
     @patch.object(v, "prec_text", return_value="【판시사항】 원문")
     def test_precedent(self, fetch):
         for number, query in (("precSeq=166779", "precSeq=166779"), ("2020도6085", "evtNo=2020도6085")):
