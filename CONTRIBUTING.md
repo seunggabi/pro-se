@@ -122,7 +122,14 @@ git log --first-parent --oneline -10
 
 ```sh
 git revert -m 1 MERGE_SHA
-python3 scripts/check_batch.py
+```
+
+원복 뒤 `scripts/check_batch.py`가 남아 있으면 `python3 scripts/check_batch.py`를 실행합니다. 해당 파일이 없는 버전으로 돌아갔다면 기존 검사 명령을 사용합니다.
+
+```sh
+python3 scripts/check_repo.py
+python3 scripts/check_draft.py --self-test
+python3 scripts/verify_citations.py
 ```
 
 원복 대상 버전의 화면을 로컬에서 확인하고 원복 PR로 검토받습니다. 배포 뒤에도 같은 확인을 반복합니다. 도구를 추가하기 전 버전이라면 첫 화면과 기존 문서 링크를 직접 확인합니다.

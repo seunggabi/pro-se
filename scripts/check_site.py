@@ -9,9 +9,14 @@ from playwright.sync_api import Error, sync_playwright
 
 
 def root_url(raw):
-    url = urlsplit(raw)
-    if url.scheme not in ("http", "https") or not url.hostname or url.username or url.query or url.fragment:
-        raise argparse.ArgumentTypeError("로그인 정보나 쿼리가 없는 사이트 루트 주소를 쓰세요.")
+    invalid = argparse.ArgumentTypeError("로그인 정보나 쿼리가 없는 사이트 루트 주소를 쓰세요.")
+    try:
+        url = urlsplit(raw)
+    except ValueError:
+        raise invalid from None
+    if (url.scheme not in ("http", "https") or not url.hostname
+            or url.username is not None or url.query or url.fragment):
+        raise invalid
     return raw.rstrip("/") + "/"
 
 
