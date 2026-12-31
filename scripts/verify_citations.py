@@ -90,13 +90,22 @@ def law_text(name):
     return _cache[name]
 
 
+def article_versions(text, jo):
+    """같은 번호로 이어지는 조문과 조문 끝에 붙은 시행일을 돌려준다."""
+    heading = re.compile(r"제\d+조(?:의\d+)?\(")
+    match = re.search(re.escape(jo) + r"\(", text)
+    while match and match.group() == jo + "(":
+        nxt = heading.search(text, match.end())
+        body = text[match.start():nxt.start() if nxt else match.start() + 6000].strip()
+        # 다음 장의 시행일이 같은 조문 앞에 붙기도 하므로 조 번호까지 대조한다.
+        date = re.search(r"\[시행일\s*:\s*([^\]]+)\]\s*" + re.escape(jo) + r"(?!의\d|제\d|\s*제\d+항)", body)
+        yield (date.group(1) if date else None), (body[:date.end()] if date else body)
+        match = nxt
+
+
 def article(text, jo):
-    """'제347조' 조문 본문만 잘라 낸다. 없으면 None."""
-    m = re.search(re.escape(jo) + r"\(", text)
-    if not m:
-        return None
-    nxt = re.search(r"제\d+조(?:의\d+)?\(", text[m.end():])
-    return text[m.start(): m.end() + nxt.start()] if nxt else text[m.start(): m.start() + 6000]
+    """현행 본문에서 시행 예정 조문은 수치 검증에 쓰지 않는다."""
+    return next((body for date, body in article_versions(text, jo) if not date), None)
 
 
 def norm(s):
