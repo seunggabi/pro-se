@@ -3,6 +3,7 @@
 py scripts/law.py 민법 제544조 제548조
 py scripts/law.py 판례 2020도6085          요지, 주문, 이유의 앞과 끝
 py scripts/law.py 판례 2020도6085 --전문
+py scripts/law.py 판례 precSeq=166779
 """
 import re
 import sys
@@ -17,10 +18,11 @@ def squeeze(text):
 
 
 def prec(number, full=False):
-    text = squeeze(v.prec_text("https://www.law.go.kr/LSW/precInfoP.do?evtNo=" + number))
+    query = number if re.fullmatch(r"precSeq=[0-9]+", number) else "evtNo=" + number
+    text = squeeze(v.prec_text("https://www.law.go.kr/LSW/precInfoP.do?" + query))
     start = text.find("【판시사항】")
     if start < 0:
-        return "원문을 찾지 못했습니다. 사건번호를 확인하세요."
+        return "원문을 찾지 못했습니다. 사건번호를 확인하세요. 병합 사건은 판례 주소의 precSeq=숫자로 조회하세요."
     # 본문 뒤에는 화면 단추 글자만 이어진다
     body = re.split(r" 저장 취소 저장 닫기", text[start:])[0]
     if full or len(body) <= HEAD + TAIL:
@@ -42,7 +44,17 @@ def main(args):
         return 0
     law = v.law_text(args[0])
     for number in args[1:]:
-        print(f"== {args[0]} {number}\n{squeeze(v.article(law, number)) or '없는 조문입니다.'}\n")
+        print(f"== {args[0]} {number}")
+        versions = list(v.article_versions(law, number))
+        if not versions:
+            print("없는 조문입니다." if law else "법령 원문을 받지 못했습니다.")
+        for date, body in versions:
+            if date:
+                print(f"[시행 예정 {date}]")
+            elif len(versions) > 1:
+                print("[현행 본문]")
+            print(squeeze(body))
+        print()
     return 0
 
 
