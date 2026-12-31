@@ -20,7 +20,7 @@ from check_repo import LINK, anchors
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / ".bundle"
-REPO = "https://github.com/seunggabi/self-lawsuit-kr"
+REPO = "https://github.com/seunggabi/pro-se"
 PROMPT = "docs/AI-프롬프트.md"
 # 사례 이름이 이렇게 끝나면 AI 규칙이 읽으라는 문서를 함께 넣는다. 무료 창구는 모든 묶음에 넣는다.
 EXTRA = {
@@ -43,7 +43,7 @@ HEAD = """# {title}: AI에 올리는 묶음 파일
 
 일반 정보이며 법률 자문이 아닙니다. AI가 작성했고 변호사가 검토하지 않아 틀린 곳이 있을 수 있습니다. **참고용으로만 쓰고, 내기 전에 직접 여러 번 검토해 주세요**([면책과 이용 조건]({repo}/blob/main/DISCLAIMER.md)). 틀린 곳이 있으면 [알려 주세요]({repo}/issues).
 이 파일은 만든 날의 내용입니다. 그 뒤에 법이나 문서가 바뀌었을 수 있습니다.
-© 2026 seunggabi, self-lawsuit-kr, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 여러 문서를 합치고 링크를 바꿨습니다.
+© 2026 seunggabi, pro-se, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 여러 문서를 합치고 링크를 바꿨습니다.
 
 ## 내 상황
 

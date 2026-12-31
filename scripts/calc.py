@@ -104,8 +104,8 @@ def weekday_before(d):
 def calendar_file(day):
     # 사건 내용은 넣지 않는다. 달력은 다른 기기나 사람과 공유될 수 있다
     alarms = "".join(f"BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:서류 내는 날 확인\nTRIGGER:-P{n}D\nEND:VALARM\n" for n in (7, 3, 1))
-    text = ("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//self-lawsuit-kr//calc//KO\nBEGIN:VEVENT\n"
-            f"UID:{day:%Y%m%d}@self-lawsuit-kr\nDTSTAMP:{day:%Y%m%d}T000000Z\nDTSTART;VALUE=DATE:{day:%Y%m%d}\n"
+    text = ("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//pro-se//calc//KO\nBEGIN:VEVENT\n"
+            f"UID:{day:%Y%m%d}@pro-se\nDTSTAMP:{day:%Y%m%d}T000000Z\nDTSTART;VALUE=DATE:{day:%Y%m%d}\n"
             f"DTEND;VALUE=DATE:{day + timedelta(1):%Y%m%d}\nSUMMARY:서류 내는 날(늦어도 오늘)\n{alarms}END:VEVENT\nEND:VCALENDAR\n")
     return text.replace("\n", "\r\n")
 
