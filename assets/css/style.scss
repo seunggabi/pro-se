@@ -93,3 +93,15 @@
   .markdown-body pre, .markdown-body .highlight pre { overflow: visible; font-size: 10pt; border: none; padding: 0; }
   .markdown-body a, .markdown-body strong { color: black; }
 }
+
+.markdown-body h1 + p > em:only-child { font-size: .92em; color: #516574; }
+.markdown-body p:has(> strong > a[href="#쓰기-전에"]) {
+  padding: .65em .75em;
+  background: #edf6f5;
+  border-radius: 6px;
+  font-size: .95em;
+  text-align: center;
+}
+@media print {
+  .markdown-body p:has(> strong > a[href="#쓰기-전에"]) { display: none; }
+}
