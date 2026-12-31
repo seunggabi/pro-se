@@ -25,5 +25,5 @@ description: 한국에서 고소나 소송을 직접 준비하는 사람을 돕�
 
 - `ieumoffice convert`나 MCP의 `convert`, `create_docx`에 md를 바로 넣지 않는다. 날짜의 연도가 사라질 수 있다.
 - 이음오피스 MCP가 연결돼 있으면 `hwp_apply`와 `docs_apply`로 모양만 다듬는다. 글자는 바꾸지 않는다. 다듬은 뒤 `--check`로 대조하고, 다르면 원래 파일로 돌아간다.
-- 이름, 주소, 주민등록번호는 이용자가 파일에서 직접 채우게 한다. 채운 파일은 읽지 않는다. 내용을 밖으로 보내는 도구(`pdf_translate`, `pdf_ai_read`, `search`, `image`, `media`, `read_url`)는 쓰지 않는다.
+- 이름, 주소, 주민등록번호는 이용자가 파일에서 직접 채우게 한다. 채운 파일은 읽지 않고 `--check`도 돌리지 않는다. 내용을 밖으로 보내는 도구(`pdf_translate`, `pdf_ai_read`, `search`, `image`, `media`, `read_url`)는 쓰지 않는다.
 - 대조를 통과해도 한글이나 워드에서 직접 열어 확인하라고 알린다.
