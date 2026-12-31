@@ -6,3 +6,90 @@
 /* 휴대전화에서 한글이 낱말 가운데서 끊기지 않게 한다. 주소처럼 긴 글자는 끊어서 화면을 넘지 않게 한다.
    넘치는 표는 가로로 밀린다. */
 .markdown-body { word-break: keep-all; overflow-wrap: break-word; }
+
+.markdown-body {
+  color: #203440;
+  font: 17px/1.82 "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  overflow-wrap: anywhere;
+}
+.markdown-body > p, .markdown-body > ul, .markdown-body > ol { max-width: 46em; }
+.markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  color: #142f42;
+  scroll-margin-top: 1rem;
+}
+.markdown-body h1 { font-size: 2em; font-weight: 800; }
+.markdown-body h2 {
+  margin: 2.1em 0 .85em;
+  border-bottom: 2px solid #a8cdc6;
+  font-size: 1.52em;
+  color: #07574f;
+}
+.markdown-body h3 { margin: 1.7em 0 .6em; font-size: 1.23em; }
+.markdown-body h4 { font-size: 1.08em; }
+.markdown-body strong { font-weight: 750; color: #133d54; }
+.markdown-body em { font-style: italic; color: #455b69; }
+.markdown-body a, .markdown-body a strong, .markdown-body a em {
+  color: #00645c;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+}
+.markdown-body a:hover { color: #923900; text-decoration-thickness: 2px; }
+.markdown-body :focus-visible { outline: 3px solid #a34200; outline-offset: 3px; }
+.markdown-body li + li { margin-top: .48em; }
+.markdown-body li::marker { color: #00645c; font-weight: bold; }
+.markdown-body blockquote {
+  background: #fff6e6;
+  color: #54391e;
+  border-left: 4px solid #b45513;
+  padding: .9em 1.15em;
+  border-radius: 0 8px 8px 0;
+}
+.markdown-body blockquote strong { color: #7c3305; }
+.markdown-body table { line-height: 1.65; font-size: 1rem; }
+.markdown-body table th { background: #e3f2ef; color: #103f3c; text-align: left; }
+.markdown-body table th, .markdown-body table td {
+  padding: .65em .8em;
+  vertical-align: top;
+  border-color: #c9d9dc;
+}
+.markdown-body table tr:nth-child(even) { background: #f6f9fa; }
+.markdown-body table tr:hover td { background: #edf6f5; }
+.markdown-body code { color: #793518; background: #fff0e4; font-size: .94em; }
+.markdown-body pre, .markdown-body .highlight pre {
+  color: #1b3546;
+  background: #f3f7fa;
+  border: 1px solid #c8dae4;
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+}
+.markdown-body pre code { color: inherit; background: transparent; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; font-size: inherit; }
+.markdown-body hr { height: 1px; margin: 2em 0; background: #c3d6d5; }
+@media screen {
+  .markdown-body table th, .markdown-body table td { min-width: 7em; }
+  .markdown-body table th:first-child, .markdown-body table td:first-child { min-width: 5.5em; }
+}
+@media (max-width: 640px) {
+  .markdown-body { font-size: 16px; line-height: 1.78; }
+  .markdown-body h1 { font-size: 1.7em; }
+  .markdown-body h2 { font-size: 1.38em; }
+  .markdown-body ul, .markdown-body ol { padding-left: 1.35em; }
+  .markdown-body table th, .markdown-body table td { padding: .5em .55em; }
+}
+.markdown-body .scroll-note { color: #405e67; font-size: .9rem; margin: 0 0 .4em; }
+@media print {
+  .scroll-note { display: none; }
+  .markdown-body .highlight { overflow: visible; }
+  .markdown-body { color: black; font-size: 11pt; line-height: 1.55; }
+  .markdown-body table { display: table; table-layout: fixed; width: 100%; font-size: 10pt; }
+  .markdown-body h1, .markdown-body h2, .markdown-body h3 { break-after: avoid; }
+  .markdown-body pre, .markdown-body .highlight pre { overflow: visible; font-size: 10pt; border: none; padding: 0; }
+  .markdown-body a, .markdown-body strong { color: black; }
+}
