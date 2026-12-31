@@ -169,6 +169,7 @@ const privateInfo = /(?<!\d)(?:\d{6}[- ]?[1-8]\d{6}|01[016789][- .]?\d{3,4}[- .]
 function inspect(line) {
   const issues = [];
   if (/\[\s*\]|_{2,}|○{2,}|\[가림\]/.test(line)) issues.push("빈칸 또는 가림 표시");
+  if (/\[\s*(?:이름|날짜|금액)\s*\]/.test(line)) issues.push("서식에 남은 입력 항목 확인");
   if (line.search(privateInfo) !== -1) issues.push("개인정보 형식");
   for (const [, y, m, d] of line.matchAll(/(?<!\d)(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})(?!\d)/g)) {
     const iso = [y, m.padStart(2, "0"), d.padStart(2, "0")].join("-");
