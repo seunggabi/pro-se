@@ -96,6 +96,11 @@ def run(pw, address):
         p.select_option("#unit", u)
         assert str(calc.deadline(datetime.date.fromisoformat(d), str(n) + u)) in go()
     tab("draft")
+    for token in ("[이름]", "[날짜]", "[금액]", "예납 송달료 [ 금액 ]원"):
+        p.fill("#text", "[민법 제1조] [증거 1]\n" + token)
+        p.click("#check")
+        assert p.inner_text("#findings") == "2행 · 서식에 남은 입력 항목 확인"
+        assert p.input_value("#text").endswith(token)
     p.fill(
         "#text", "[ ]\n2026-02-29\n2024년 2월 29일\nsample@example.invalid\n010-0000-0000\n000000-1000000"
     )
