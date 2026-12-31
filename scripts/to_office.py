@@ -30,7 +30,7 @@ SPACE = 120      # 12포인트 글자에서 빈칸 하나의 너비(twip)
 MARK = re.compile(r"(?:\d{1,2}(?:-\d+)?[.)]|\(\d{1,2}\)|[가-하][.)]|[①-⑳]|[-·※○□•])\s+")
 # 이렇게 시작하는 줄은 앞줄과 잇지 않는다. 날짜는 "2026. 3. 31.로"처럼 글이 이어지면 잇는다.
 START = re.compile(r"\[|<|갑 제|을 제|라는 |[^\s:]{1,10}:|\d{4}\. ?\d{1,2}\. ?\d{1,2}\.(?:\s|$)|" + MARK.pattern)
-FENCE = re.compile(r"^[ \t]*```[A-Za-z0-9_-]*[ \t]*$", re.M)
+FENCE = re.compile(r"^[ \t]*```(?:text|txt|md|markdown)?[ \t]*$", re.M)
 # 가운데 줄 가운데 소제목이 아닌 것: 날짜, 빈칸, 서명, 법원 이름
 NOT_HEAD = re.compile(r"[\d○\[\](]|\S\s{3,}\S\S|귀중|귀하|^(?:위 )?(?:원고|피고|고소인|피고소인|신청인|채권자|채무자|청구인|피의자|피고인|진정인|작성자)\s")
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -283,7 +283,7 @@ def self_test():
     assert not differences(lines, got)
     assert differences(lines, [g.replace("2026. ", "") for g in got]), "빠진 연도를 못 잡음"
     assert differences(lines, got[:-1]), "빠진 줄을 못 잡음"
-    for odd in ("```원고는 돈을 빌려주었다.\n본문", "```청구취지```\n본문", "``` 피고는 갚지 않았다. ```\n본문"):
+    for odd in ("```ABC-1\n본문", "```원고는 돈을 빌려주었다.\n본문", "```청구취지```\n본문", "``` 피고는 갚지 않았다. ```\n본문"):
         assert body_lines(odd) == odd.split("\n"), "백틱이 붙은 글을 버림"
     long = "2. 소송비용 중 3분의 2는 원고가, 나머지는 피고가 각각 부담하는 것으로 한다."
     assert len(paragraphs([long, "라는 판결을 구합니다."])) == 2, "맺음말이 앞줄에 붙음"
