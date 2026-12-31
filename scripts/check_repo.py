@@ -2,7 +2,7 @@
 
   py scripts/check_repo.py
 
-검사: 끊긴 상대 링크, 없는 제목 앵커, README 에서 연결되지 않은 문서,
+검사: 끊긴 상대 링크, 링크로 잘못 바뀌는 괄호, 없는 제목 앵커, README 에서 연결되지 않은 문서,
 "공식 서식과 대조" 줄이 없는 서식, 대입표가 없는 사례 파일,
 맨 위 "급하면 이것만" 표에 칸이 빠진 사례 파일,
 600줄이 넘는 문서와 500자가 넘는 줄(examples 제외), 앞줄에 붙은 목록 줄,
@@ -21,6 +21,8 @@ import sys
 QUICK = ["첫 행동", "가장 급한 기한", "사라지는 증거", "금액 계산", "낼 곳", "유리한 제도", "상대의 흔한 반박", "흔한 함정"]
 FENCE = re.compile(r"```.*?```", re.S)
 LINK = re.compile(r"\]\(([^)\s]+)\)")
+# "[적을 말](증거 3)"처럼 붙여 쓰면 웹페이지에서 링크가 되어 괄호 속 글자가 사라진다. 주소 뒤에 제목("...")을 단 링크와 "\]"로 막아 둔 곳은 뺀다.
+FAKE_LINK = re.compile(r"""(?<!\\)\]\((?!\S+\s+["'])([^)\n]*\s[^)\n]*)\)""")
 
 
 def anchors(text):
@@ -41,6 +43,8 @@ def main():
         # 옛 전자민원센터 주소는 브라우저에서 전자소송포털 첫 화면으로 넘어간다(2026-12-30 확인)
         if "www.scourt.go.kr/nm/" in s:
             bad.append(f"열리지 않는 옛 법원 주소: {f}")
+        for target in FAKE_LINK.findall(re.sub(r"`[^`\n]*`", "", FENCE.sub("", s))):
+            bad.append(f"링크로 바뀌는 괄호(사이를 띄우세요): {f} -> ({target})")
         for target in LINK.findall(FENCE.sub("", s)):
             if re.match(r"[a-z]+:", target):
                 continue
