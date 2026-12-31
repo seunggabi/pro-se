@@ -15,7 +15,7 @@
 
 ## 알리거나 고치기
 
-- 알리기: [GitHub Issue](https://github.com/seunggabi/self-lawsuit-kr/issues)에 파일 이름, 틀린 문장, 공식 출처 링크를 적어 주세요.
+- 알리기: [GitHub Issue](https://github.com/seunggabi/pro-se/issues)에 파일 이름, 틀린 문장, 공식 출처 링크를 적어 주세요.
 - 직접 고치기: 저장소를 포크해 고친 뒤 풀 리퀘스트를 보내 주세요. 무엇을 왜 바꿨는지와 공식 출처 링크를 적어 주세요.
 - 개별 사건 상담과 서류 작성은 하지 않습니다. 상담은 [무료 창구](docs/무료-창구.md)를 보세요.
 
@@ -50,7 +50,7 @@ Issue와 풀 리퀘스트는 누구나 볼 수 있고, 지워도 기록이 남�
 
 ## AI와 함께 고칠 때
 
-Claude Code로 이 저장소를 열면 `improve-guide` 스킬을 쓸 수 있습니다. 원문 대조, 검수, 대화 시험을 하는 순서와 토큰을 아끼는 법이 [스킬 문서](https://github.com/seunggabi/self-lawsuit-kr/blob/main/.claude/skills/improve-guide/SKILL.md)에 있습니다. 조문과 판례 원문은 `py scripts/law.py 민법 제544조`처럼 읽습니다.
+Claude Code로 이 저장소를 열면 `improve-guide` 스킬을 쓸 수 있습니다. 원문 대조, 검수, 대화 시험을 하는 순서와 토큰을 아끼는 법이 [스킬 문서](https://github.com/seunggabi/pro-se/blob/main/.claude/skills/improve-guide/SKILL.md)에 있습니다. 조문과 판례 원문은 `py scripts/law.py 민법 제544조`처럼 읽습니다.
 
 ## 보내기 전에
 
@@ -74,5 +74,5 @@ py scripts/verify_citations.py
 
 ## 기여한 내용의 라이선스
 
-보낸 글은 [CC BY 4.0](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE), 코드(`scripts/`, `hooks/` 등)는 [MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/scripts/LICENSE)로 공개됩니다.
+보낸 글은 [CC BY 4.0](https://github.com/seunggabi/pro-se/blob/main/LICENSE), 코드(`scripts/`, `hooks/` 등)는 [MIT](https://github.com/seunggabi/pro-se/blob/main/scripts/LICENSE)로 공개됩니다.
 직접 썼거나 이 조건으로 공개할 권리가 있는 것만 보내 주세요. AI를 써서 만들었으면 그렇다고 적어 주세요.

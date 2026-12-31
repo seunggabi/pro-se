@@ -101,10 +101,10 @@ AI의 답은 이 저장소의 내용과 다를 수 있습니다. 넣은 정보�
 
 ## 11. 오류를 알려 주세요
 
-틀린 조문, 바뀐 기한, 끊긴 링크를 찾으면 [GitHub Issue](https://github.com/seunggabi/self-lawsuit-kr/issues)로 알려 주세요.
+틀린 조문, 바뀐 기한, 끊긴 링크를 찾으면 [GitHub Issue](https://github.com/seunggabi/pro-se/issues)로 알려 주세요.
 
 - **Issue는 누구나 볼 수 있습니다.** 실제 사건의 이름, 사건번호, 연락처, 사건 내용을 올리지 마세요.
 - 문서에서 개인정보나 권리 침해를 발견했으면 그 내용을 옮겨 적지 말고 파일 이름과 줄 번호만 적어 주세요.
 - 확인되면 고치거나 내립니다. 언제까지 처리한다고 약속하지는 못합니다.
 
-이용 허락에 관한 내용은 [NOTICE](https://github.com/seunggabi/self-lawsuit-kr/blob/main/NOTICE)에 있습니다. 전문은 문서가 [LICENSE](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE), 코드가 [scripts/LICENSE](https://github.com/seunggabi/self-lawsuit-kr/blob/main/scripts/LICENSE)입니다.
+이용 허락에 관한 내용은 [NOTICE](https://github.com/seunggabi/pro-se/blob/main/NOTICE)에 있습니다. 전문은 문서가 [LICENSE](https://github.com/seunggabi/pro-se/blob/main/LICENSE), 코드가 [scripts/LICENSE](https://github.com/seunggabi/pro-se/blob/main/scripts/LICENSE)입니다.

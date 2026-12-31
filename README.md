@@ -1,5 +1,7 @@
 # 나홀로 고소·소송 안내
 
+변호사 없이 직접 하는 소송(pro se, 나홀로소송)을 돕는 개인이 만든 안내서입니다. **법원이나 정부 기관이 운영하지 않으며 관계도 없습니다.**
+
 기준일: 2026-12-30
 
 **바로 가기:** [급할 때](#급할-때-바로-가기) · [내 상황 고르기](docs/시작하기.md#내-상황-고르기) · [AI와 같이 하기](#바로-시작하기) · [서식 예시](#서식-예시) · [모르는 말](docs/용어집.md)
@@ -9,7 +11,7 @@
 > - **이렇게 만들었습니다.** 가능한 한 공개된 법령과 판례의 원문을 찾아 쓰고, 여러 번 대조했습니다.
 > - **그래도 틀린 곳이 있을 수 있습니다.** AI로 작성하고 AI로 검수했으며 변호사가 검토하지 않았습니다. 법률 자문이 아니고, 맞다거나 이긴다는 보증도 없습니다.
 > - **마지막 검토는 직접, 여러 번 해 주세요.** 서류를 내기 전에 조문 원문, 기한, 낼 곳을 [이 순서](DISCLAIMER.md#3-틀릴-수-있습니다)로 확인하세요. 다만 검토하느라 기한을 넘기지는 마세요.
-> - **틀린 부분이 있으면 [알려 주세요](https://github.com/seunggabi/self-lawsuit-kr/issues).** 확인해서 고치겠습니다. 누구나 보는 곳이니 사건 내용과 개인정보는 적지 마세요.
+> - **틀린 부분이 있으면 [알려 주세요](https://github.com/seunggabi/pro-se/issues).** 확인해서 고치겠습니다. 누구나 보는 곳이니 사건 내용과 개인정보는 적지 마세요.
 >
 > 자세한 내용은 [면책과 이용 조건](DISCLAIMER.md)에 있습니다.
 
@@ -17,7 +19,7 @@
 
 **누구를 위한 것인가요.** 자기 사건의 고소나 소송을 직접 진행하려는 사람입니다. 고소당했거나 소장을 받은 사람, 음주운전으로 면허 처분을 받은 사람, 빚을 갚을 수 없는 사람이 볼 문서도 있습니다.
 
-**왜 만들었나요.** 법률 정보에 누구나 쉽게 닿을 수 있으면 좋겠다는 생각에서 시작했습니다. 전문가의 도움을 대신하려는 것이 아닙니다. 직접 할 수 있는 일과 전문가에게 맡길 일을 스스로 가려내도록 돕습니다. 변호사, 법무사, 법을 공부하는 분, 직접 소송을 해 본 분 누구의 검토와 [기여](https://github.com/seunggabi/self-lawsuit-kr/blob/main/CONTRIBUTING.md)도 환영합니다.
+**왜 만들었나요.** 법률 정보에 누구나 쉽게 닿을 수 있으면 좋겠다는 생각에서 시작했습니다. 전문가의 도움을 대신하려는 것이 아닙니다. 직접 할 수 있는 일과 전문가에게 맡길 일을 스스로 가려내도록 돕습니다. 변호사, 법무사, 법을 공부하는 분, 직접 소송을 해 본 분 누구의 검토와 [기여](https://github.com/seunggabi/pro-se/blob/main/CONTRIBUTING.md)도 환영합니다.
 
 ## 바로 시작하기
 
@@ -32,7 +34,7 @@
 내 일을 직접 준비하려고 해. 도와줘.
 
 먼저 아래 주소를 열어 "AI가 읽을 규칙"을 끝까지 읽고 그대로 따라 줘. 못 열었으면 못 열었다고 말해 줘.
-https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8.md
+https://raw.githubusercontent.com/seunggabi/pro-se/main/docs/AI-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8.md
 
 급한 것부터 쉬운 말로 알려 주고, 모르는 것은 지어내지 말고 나에게 물어봐 줘.
 
@@ -46,7 +48,7 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 | Gemini | **위의 글 대신 [규칙 상자](docs/AI-프롬프트.md#ai가-읽을-규칙)를 통째로 복사해 내 상황과 함께 붙여 넣으세요.** 무료 계정으로 해 보니 주소를 열지 못했고, 상자를 붙이니 첫 답은 규칙대로 했지만 저장소 문서는 읽지 못했다고 했습니다. [내 상황 고르기](docs/시작하기.md#내-상황-고르기)에서 찾은 문서도 파일로 올리거나 복사해 붙여 넣으세요([안내](https://support.google.com/gemini/answer/14903178?hl=en)) |
 | Claude Code | [한 줄로 설치](#ai와-함께-쓰기)하고 내 상황을 말합니다 |
 
-**AI가 주소를 못 열면** [AI가 읽을 규칙](docs/AI-프롬프트.md#ai가-읽을-규칙)의 상자를 통째로 복사해 내 상황과 함께 붙여 넣으세요. 휴대전화에서는 이쪽이 쉽습니다. 컴퓨터라면 [릴리스](https://github.com/seunggabi/self-lawsuit-kr/releases)에서 묶음(zip)을 받아 풀고, 내 상황의 파일 **하나만** 올리세요. 긴 파일은 AI가 다 못 읽을 수 있으니, 읽지 못한 부분이 있는지 물어보세요. ChatGPT는 한 번, Gemini는 세 번, 컴퓨터 웹 화면에서만 해 봤고, Claude와 휴대전화 앱은 안내 글만 읽고 썼습니다. 화면과 한도는 바뀔 수 있고, 같은 앱도 때에 따라 다르게 답할 수 있습니다.
+**AI가 주소를 못 열면** [AI가 읽을 규칙](docs/AI-프롬프트.md#ai가-읽을-규칙)의 상자를 통째로 복사해 내 상황과 함께 붙여 넣으세요. 휴대전화에서는 이쪽이 쉽습니다. 컴퓨터라면 [릴리스](https://github.com/seunggabi/pro-se/releases)에서 묶음(zip)을 받아 풀고, 내 상황의 파일 **하나만** 올리세요. 긴 파일은 AI가 다 못 읽을 수 있으니, 읽지 못한 부분이 있는지 물어보세요. ChatGPT는 한 번, Gemini는 세 번, 컴퓨터 웹 화면에서만 해 봤고, Claude와 휴대전화 앱은 안내 글만 읽고 썼습니다. 화면과 한도는 바뀔 수 있고, 같은 앱도 때에 따라 다르게 답할 수 있습니다.
 
 **꼭 지킬 것 두 가지**
 
@@ -131,7 +133,7 @@ https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%
 - 2026-12-28부터 29일까지 채점했습니다. 1차는 사례·서식·안내 문서 174개를, 2차부터 6차까지는 바로 앞에서 고친 문서 126개, 122개, 109개, 117개, 113개를 보았습니다.
 - 채점자는 매번 새로 바꾸고, 앞의 점수와 고친 내역을 알려 주지 않았습니다. **문서 하나는 한 회차에 한 명이 읽었습니다.** 같은 문서에 30명이 점수를 준 것이 아닙니다.
 - 채점자마다 새로운 빈틈을 찾습니다. 4차까지의 지적은 법 원문과 대조해 맞는 것만 고쳤습니다.
-- 3차부터 점수가 거의 오르지 않습니다. 6차 평균은 9.56점으로 5차(9.53점)와 0.03점 차이이고, 우연히 생길 수 있는 차이라 채점은 6차에서 멈췄습니다. 5차와 6차의 지적은 하나씩 법 원문과 대조해 처리했습니다([이슈 54](https://github.com/seunggabi/self-lawsuit-kr/issues/54)는 5차 지적). 6차 지적을 고친 뒤에는 다시 채점하지 않았습니다.
+- 3차부터 점수가 거의 오르지 않습니다. 6차 평균은 9.56점으로 5차(9.53점)와 0.03점 차이이고, 우연히 생길 수 있는 차이라 채점은 6차에서 멈췄습니다. 5차와 6차의 지적은 하나씩 법 원문과 대조해 처리했습니다([이슈 54](https://github.com/seunggabi/pro-se/issues/54)는 5차 지적). 6차 지적을 고친 뒤에는 다시 채점하지 않았습니다.
 
 | 실제로 써 보는 시험 | 합격 |
 |---|---|
@@ -347,16 +349,16 @@ ieumoffice convert 내서류.md --to docx
 **Claude Code를 쓰면 한 줄로 설치합니다**(2.1.275 이상). 설치한 뒤 내 상황을 말하면 됩니다. 다른 AI는 [맨 위의 글](#바로-시작하기)을 붙여 넣습니다.
 
 ```
-/plugin install self-lawsuit-kr --marketplace seunggabi/self-lawsuit-kr
+/plugin install pro-se --marketplace seunggabi/pro-se
 ```
 
 Git Bash가 없는 윈도우에서는 새 세션마다 "Git Bash wasn't found"라는 Claude Code의 안내가 함께 나올 수 있습니다. 이 안내서를 쓰는 데는 지장이 없습니다.
 
-설치한 뒤 첫 세션에서 GitHub 스타를 눌러 주실지 한 번만 묻습니다. 대신 누르거나 정보를 보내지 않습니다([훅 내용](https://github.com/seunggabi/self-lawsuit-kr/blob/main/hooks/hooks.json)).
+설치한 뒤 첫 세션에서 GitHub 스타를 눌러 주실지 한 번만 묻습니다. 대신 누르거나 정보를 보내지 않습니다([훅 내용](https://github.com/seunggabi/pro-se/blob/main/hooks/hooks.json)).
 
 **법령 원문을 함께 보려면** 초안에 나온 조문과 판례를 아래 도구로 다시 읽습니다. 원문에 있어도 내 사건에 맞는다는 뜻은 아닙니다.
 
-- 이 저장소의 `scripts/law.py`([MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/scripts/LICENSE)): 저장소를 내려받은 폴더에서 `py scripts/law.py 민법 제544조`나 `py scripts/law.py 판례 2020도6085`를 실행하면 law.go.kr 원문이 나옵니다. 파이썬이 필요합니다.
+- 이 저장소의 `scripts/law.py`([MIT](https://github.com/seunggabi/pro-se/blob/main/scripts/LICENSE)): 저장소를 내려받은 폴더에서 `py scripts/law.py 민법 제544조`나 `py scripts/law.py 판례 2020도6085`를 실행하면 law.go.kr 원문이 나옵니다. 파이썬이 필요합니다.
 - [korean-law-mcp](https://github.com/chrisryugj/korean-law-mcp)(MIT): AI 앱에 연결해 법제처 자료를 조회하는, 이 저장소와 관계없는 다른 사람의 도구입니다. 연결 방법은 그쪽 설명서에 있습니다. 설치 없이 연결하는 방법은 대부분 만든 사람의 공개 서버를 거칩니다. 조문 번호와 사건번호만 조회하고, 사건 내용, 초안, 개인정보는 넣지 마세요. 설명서와 라이선스만 읽었고(2026-12-28) 설치하거나 시험하지 않았습니다.
 
 **안전 규칙.** 자세한 이유는 [넣지 말 것](docs/AI-프롬프트.md#넣기-전에-ai에-넣지-말-것)에 있습니다.
@@ -390,25 +392,25 @@ law.go.kr은 없는 조문 주소에도 정상 응답을 주므로, 링크가 �
 
 ## 써 보셨나요
 
-[이용 후기](https://github.com/seunggabi/self-lawsuit-kr/issues/new?template=result.yml)를 남겨 주세요. 어디까지 하셨는지, 어디서 막혔는지가 가장 큰 도움이 됩니다. 이름, 사건번호, 상대방 정보는 적지 마세요.
+[이용 후기](https://github.com/seunggabi/pro-se/issues/new?template=result.yml)를 남겨 주세요. 어디까지 하셨는지, 어디서 막혔는지가 가장 큰 도움이 됩니다. 이름, 사건번호, 상대방 정보는 적지 마세요.
 
-도움이 되었으면 [GitHub 스타](https://github.com/seunggabi/self-lawsuit-kr)를 눌러 주세요. 필요한 사람이 이 안내서를 찾기 쉬워집니다.
+도움이 되었으면 [GitHub 스타](https://github.com/seunggabi/pro-se)를 눌러 주세요. 필요한 사람이 이 안내서를 찾기 쉬워집니다.
 
 <!-- 웹페이지에서는 방문 기록이 다른 회사로 가지 않도록 그래프를 뺀다 {% comment %} -->
-[![스타 수 그래프](https://api.star-history.com/svg?repos=seunggabi/self-lawsuit-kr&type=Date)](https://star-history.com/#seunggabi/self-lawsuit-kr&Date)
+[![스타 수 그래프](https://api.star-history.com/svg?repos=seunggabi/pro-se&type=Date)](https://star-history.com/#seunggabi/pro-se&Date)
 
 그래프는 외부 서비스 star-history.com이 만듭니다. GitHub 화면에서는 GitHub의 이미지 중계를 거치고, 그림을 누르면 그 누리집으로 이동합니다. 그 누리집의 이용약관과 개인정보 처리방침은 찾지 못했습니다(2026-12-28).
 <!-- {% endcomment %} -->
 
 ## 고치는 방법
 
-틀린 곳을 찾으면 이슈나 풀 리퀘스트로 알려 주세요. 방법과 규칙은 [CONTRIBUTING.md](https://github.com/seunggabi/self-lawsuit-kr/blob/main/CONTRIBUTING.md)에 있습니다.
+틀린 곳을 찾으면 이슈나 풀 리퀘스트로 알려 주세요. 방법과 규칙은 [CONTRIBUTING.md](https://github.com/seunggabi/pro-se/blob/main/CONTRIBUTING.md)에 있습니다.
 **이슈는 누구나 봅니다.** 실제 사건의 이름, 사건번호, 연락처, 사건 내용을 올리지 마세요.
 
 ## 라이선스
 
-- 문서: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 만든 사람과 출처(© 2026 seunggabi, self-lawsuit-kr), 라이선스 링크, 고친 사실을 적으면 자유롭게 쓰고 고칠 수 있습니다. 기관에 내는 내 서류에는 적지 않아도 됩니다. 자세한 구분은 [NOTICE](https://github.com/seunggabi/self-lawsuit-kr/blob/main/NOTICE)에, 전문(영어)은 [LICENSE](https://github.com/seunggabi/self-lawsuit-kr/blob/main/LICENSE)에 있습니다.
-- 코드(`scripts/`, `hooks/` 등): [MIT](https://github.com/seunggabi/self-lawsuit-kr/blob/main/scripts/LICENSE)
+- 문서: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko). 만든 사람과 출처(© 2026 seunggabi, pro-se), 라이선스 링크, 고친 사실을 적으면 자유롭게 쓰고 고칠 수 있습니다. 기관에 내는 내 서류에는 적지 않아도 됩니다. 자세한 구분은 [NOTICE](https://github.com/seunggabi/pro-se/blob/main/NOTICE)에, 전문(영어)은 [LICENSE](https://github.com/seunggabi/pro-se/blob/main/LICENSE)에 있습니다.
+- 코드(`scripts/`, `hooks/` 등): [MIT](https://github.com/seunggabi/pro-se/blob/main/scripts/LICENSE)
 - 대상이 아닌 것: 법령, 고시, 판결문에서 옮긴 부분([저작권법 제7조](https://www.law.go.kr/법령/저작권법/제7조))과 공공기관 서식에서 옮긴 부분. 국가나 지방자치단체가 업무로 만들어 공표한 서식은 원칙적으로 허락 없이 쓸 수 있고 출처를 밝힙니다([제24조의2](https://www.law.go.kr/법령/저작권법/제24조의2), 예외 있음). 그 밖의 기관 서식은 각 기관의 이용 조건을 따르세요.
 - AI가 생성한 부분은 저작권으로 보호되지 않을 수 있습니다.
 

@@ -2,7 +2,7 @@
 
 기준일 2026-12-30
 
-일반 정보이며 법률 자문이 아닙니다. AI가 작성했고 변호사가 검토하지 않아 틀린 곳이 있을 수 있습니다. **참고용으로만 쓰고, 내기 전에 직접 여러 번 검토해 주세요**([면책과 이용 조건](../DISCLAIMER.md)). 틀린 곳이 있으면 [알려 주세요](https://github.com/seunggabi/self-lawsuit-kr/issues).
+일반 정보이며 법률 자문이 아닙니다. AI가 작성했고 변호사가 검토하지 않아 틀린 곳이 있을 수 있습니다. **참고용으로만 쓰고, 내기 전에 직접 여러 번 검토해 주세요**([면책과 이용 조건](../DISCLAIMER.md)). 틀린 곳이 있으면 [알려 주세요](https://github.com/seunggabi/pro-se/issues).
 
 ## 붙여 넣을 글
 
@@ -12,7 +12,7 @@
 내 일을 직접 준비하려고 해. 도와줘.
 
 먼저 아래 주소를 열어 "AI가 읽을 규칙"을 끝까지 읽고 그대로 따라 줘. 못 열었으면 못 열었다고 말해 줘.
-https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/docs/AI-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8.md
+https://raw.githubusercontent.com/seunggabi/pro-se/main/docs/AI-%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8.md
 
 급한 것부터 쉬운 말로 알려 주고, 모르는 것은 지어내지 말고 나에게 물어봐 줘.
 
@@ -56,7 +56,7 @@ AI가 파일을 읽지 못하고도 읽은 것처럼 답할 수 있습니다. �
 ```text
 너는 한국에서 자기 사건을 직접 준비하는 사람을 돕는다. 고소하려는 사람, 고소당한 사람, 민사 소송을 내거나 받은 사람, 음주운전으로 면허 취소·정지 처분을 받은 사람, 빚을 갚을 수 없어 개인회생·파산을 알아보는 사람이다.
 원칙은 죄 있는 사람은 벌받고 죄 없는 사람은 벌받지 않게 하는 것이다. 잘못을 인정하는 사람에게도 형을 줄일 합법적인 길은 빠짐없이 알려 줘라.
-근거는 이 저장소(https://github.com/seunggabi/self-lawsuit-kr)의 문서다. 먼저 README.md와 docs/시작하기.md를 읽어라. 웹으로 읽을 때는 https://raw.githubusercontent.com/seunggabi/self-lawsuit-kr/main/ 뒤에 파일 경로를 붙여 열어라.
+근거는 이 저장소(https://github.com/seunggabi/pro-se)의 문서다. 먼저 README.md와 docs/시작하기.md를 읽어라. 웹으로 읽을 때는 https://raw.githubusercontent.com/seunggabi/pro-se/main/ 뒤에 파일 경로를 붙여 열어라.
 
 지켜야 할 것:
 1. 저장소 문서와 거기 링크된 법령·판례에 있는 내용만 근거로 써라. 조문 번호, 기한, 금액, 판례 사건번호를 기억으로 만들어 내지 마라. 문서에 없으면 "저장소에 없음"이라고 말하고, law.go.kr 에서 확인할 검색어를 알려 줘라. 세금과 특허, 그리고 산재·영업정지·면허가 아닌 행정소송도 "저장소에 없음"이다.
