@@ -25,8 +25,10 @@ def jobs(quick):
         yield (office.name, "--self-test")
     else:
         print("미포함 to_office.py 자체 검사")
-    for test in sorted(SCRIPTS.glob("test_law*.py")):
-        yield (test.name,)
+    if any(SCRIPTS.glob("test_law*.py")):
+        yield ("-m", "unittest", "discover", "-s", "scripts", "-p", "test_law*.py")
+    else:
+        print("미포함 법령 단위 검사")
     if quick:
         print("빠른 검사에서 제외: 인용 대조, 묶음 생성")
     else:
@@ -40,8 +42,9 @@ def run(job):
     if job[0] == "check_tools.py":
         env.setdefault("CHROME_CHANNEL", "chrome")
     env["PYTHONIOENCODING"] = "utf-8"
+    args = job if job[0] == "-m" else (str(SCRIPTS / job[0]), *job[1:])
     result = subprocess.run(
-        [sys.executable, str(SCRIPTS / job[0]), *job[1:]],
+        [sys.executable, *args],
         cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         encoding="utf-8", errors="replace",
     )
@@ -50,7 +53,8 @@ def run(job):
     review = job[0] == "verify_citations.py" and any(
         line.startswith(("FETCH-FAIL ", "CHECK ", "BLOCKED ")) for line in lines
     )
-    state = "실패" if result.returncode else "확인 필요" if review else "통과"
+    no_tests = job[0] == "-m" and "Ran 0 tests" in result.stdout
+    state = "실패" if result.returncode or no_tests else "확인 필요" if review else "통과"
     print(f"\n[{state}] {' '.join(job)} ({time.monotonic() - start:.1f}초, 종료 {result.returncode})\n"
           + "\n".join(lines if review or result.returncode else lines[-4:]), flush=True)
     return state == "통과"
