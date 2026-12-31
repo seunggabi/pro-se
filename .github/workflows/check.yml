@@ -24,6 +24,7 @@ jobs:
 
       - run: python3 scripts/check_repo.py
       - run: python3 scripts/check_draft.py --self-test
+      - run: python3 scripts/to_office.py --self-test
 
       # 바뀐 md 만 law.go.kr 과 대조한다. 해외 러너는 접속이 막힐 수 있어 실패해도 PR 을 막지 않는다.
       # PR 에서 HEAD 는 병합 커밋이라 HEAD^1 과 견주면 PR 의 변경만 나온다.
