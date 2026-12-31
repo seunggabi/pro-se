@@ -3,7 +3,7 @@
 law.go.kr 은 없는 조문 주소에도 HTTP 200 을 준다. 그래서 링크가 열리는지만 봐서는
 검증이 안 된다. 이 스크립트는 법령 본문을 직접 받아서 다음 두 가지를 본다.
 
-1. 인용한 조문이 현행 법령에 실제로 있는가 (없으면 MISSING)
+1. 현행 조문이 있는가. 시행 예정 조문은 링크 앞 YYYY-MM-DD부터와 시행일이 맞는가 (없으면 MISSING)
 2. 링크가 있는 줄에 적힌 수치(3개월, 20년, 5천만원 등)가 그 조문 본문에 나오는가
    (안 나오면 CHECK: 사람이 읽어 볼 줄. 다른 조문의 수치를 같이 적은 줄도 걸린다.
    원문과 대조해 verified_numbers.txt 에 적은 것은 다시 알리지 않는다)
@@ -90,13 +90,36 @@ def law_text(name):
     return _cache[name]
 
 
+def article_versions(text, jo):
+    """같은 번호로 이어지는 조문과 조문 끝에 붙은 시행일을 돌려준다."""
+    heading = re.compile(r"제\d+조(?:의\d+)?\(")
+    match = re.search(re.escape(jo) + r"\(", text)
+    while match and match.group() == jo + "(":
+        nxt = heading.search(text, match.end())
+        body = text[match.start():nxt.start() if nxt else match.start() + 6000].strip()
+        # 다음 장의 시행일이 같은 조문 앞에 붙기도 하므로 조 번호까지 대조한다.
+        date = re.search(r"\[시행일\s*:\s*([^\]]+)\]\s*" + re.escape(jo) + r"(?!의\d|제\d|\s*제\d+항)", body)
+        yield (date.group(1) if date else None), (body[:date.end()] if date else body)
+        match = nxt
+
+
 def article(text, jo):
-    """'제347조' 조문 본문만 잘라 낸다. 없으면 None."""
-    m = re.search(re.escape(jo) + r"\(", text)
-    if not m:
-        return None
-    nxt = re.search(r"제\d+조(?:의\d+)?\(", text[m.end():])
-    return text[m.start(): m.end() + nxt.start()] if nxt else text[m.start(): m.start() + 6000]
+    """현행 본문에서 시행 예정 조문은 수치 검증에 쓰지 않는다."""
+    return next((body for date, body in article_versions(text, jo) if not date), None)
+
+
+def cited_article(text, jo, before):
+    """같은 줄의 직전 법령 링크 이후에 적은 시작일만 해당 조문에 적용한다."""
+    dates = re.findall(r"(?<!\d)(\d{4}-\d{2}-\d{2})부터", before)
+    if dates:
+        scheduled = [(day, body) for day, body in article_versions(text, jo) if day]
+        if scheduled:
+            for day, body in scheduled:
+                match = re.fullmatch(r"(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.", day.strip())
+                if match and dates == [datetime.date(*map(int, match.groups())).isoformat()]:
+                    return body, dates[0]
+            return None, None
+    return article(text, jo), None
 
 
 def norm(s):
@@ -223,7 +246,7 @@ def main(args):
         code = since(day, paths)
         return 2 if skipped else code
     done = verified(VERIFIED.read_text(encoding="utf-8"))
-    missing = check = ok = 0
+    missing = check = ok = scheduled = 0
     prec_ok = 0
     start = time.monotonic()
     for i, path in enumerate(paths, 1):
@@ -233,7 +256,11 @@ def main(args):
             g, b = check_precedents(path, no, line, done)
             prec_ok += g
             missing += b
-            for name, jo in LINK.findall(line):
+            previous = 0
+            for link in LINK.finditer(line):
+                name, jo = link.groups()
+                before = line[previous:link.start()]
+                previous = link.end()
                 name = urllib.parse.unquote(name)
                 text = law_text(name)
                 where = f"{doc}:{no}"
@@ -244,12 +271,16 @@ def main(args):
                 if not jo:
                     ok += 1
                     continue
-                art = article(text, jo)
+                art, day = cited_article(text, jo, before)
                 if art is None:
-                    print(f"MISSING {where} {name} {jo} 가 현행 본문에 없음")
+                    print(f"MISSING {where} {name} {jo} 현행 조문 또는 시행일이 일치하는 예정 조문이 없음")
                     missing += 1
                     continue
-                ok += 1
+                if day:
+                    print(f"SCHEDULED {where} {name} {jo} 시행 예정 {day}")
+                    scheduled += 1
+                else:
+                    ok += 1
                 # 링크가 하나뿐인 줄만 수치를 대조한다. 여러 조문을 섞은 줄은 오탐이 많다.
                 if len(LINK.findall(line)) == 1:
                     plain = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
@@ -257,7 +288,7 @@ def main(args):
                     if bad and (doc, f"{name} {jo}", frozenset(map(norm, bad))) not in done:
                         print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
                         check += 1
-    print(f"\n조문 확인 {ok}건, 판례 확인 {prec_ok}건, 없음 {missing}건, 수치 재확인 {check}건")
+    print(f"\n조문 확인 {ok}건, 시행 예정 {scheduled}건, 판례 확인 {prec_ok}건, 없음 {missing}건, 수치 재확인 {check}건")
     return 2 if skipped else 1 if missing else 0
 
 

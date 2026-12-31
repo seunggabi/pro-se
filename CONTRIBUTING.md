@@ -67,6 +67,73 @@ py scripts/verify_citations.py
 - 적어 둔 것은 다시 나오지 않습니다. 그 줄의 수치나 조문이 바뀌면 다시 나옵니다. 다만 같은 문서의 다른 줄에 같은 조문과 같은 수치를 틀리게 쓰면 나오지 않습니다. 새로 쓴 줄은 직접 원문과 대조하세요. 읽지 않은 것은 적지 마세요.
 - 통과해도 해석이 맞다는 뜻은 아닙니다. 원문을 읽어 확인해 주세요.
 
+## 여러 변경을 함께 확인할 때
+
+저장소 루트에서 변경 파일과 기준 커밋을 확인합니다. 아래 예시는 Python 3과 설치된 Chrome을 씁니다. 처음 한 번은 현재 파이썬 환경에 Playwright를 설치하세요.
+
+```sh
+git fetch origin main
+git status --short
+git diff --name-status origin/main...HEAD
+git rev-parse HEAD
+python3 -m pip install playwright
+python3 scripts/check_batch.py --quick
+```
+
+- 빠른 검사는 문서와 초안을 점검합니다. 문서 변환 자체 검사와 계산기·웹 도구·법령 테스트가 있으면 함께 돌립니다. 웹 도구 검사는 빈 포트를 자동으로 고릅니다.
+- 통합한 커밋에서 `python3 scripts/check_batch.py`를 돌리면 인용 대조와 묶음 생성도 함께 실행합니다. 실행 시간이 긴 인용 대조는 한 번만 띄우세요.
+- 실패하거나 수치 재확인, 접속 실패가 남으면 종료 코드 1입니다. 미포함 항목도 확인하세요. 통합한 웹 도구의 검사 파일이 빠지면 실패합니다.
+
+### 로컬 미리 보기와 운영 확인
+
+GitHub Pages와 같은 테마와 플러그인을 설치한 Jekyll 환경에서 저장소 루트로 이동합니다. 생성한 HTML이 문서 검사에 섞이지 않도록 출력 위치를 저장소 밖으로 둡니다.
+
+```sh
+preview=$(mktemp -d)
+jekyll serve --host 127.0.0.1 --port 8870 --destination "$preview"
+```
+
+두 번째 터미널에서도 저장소 루트에서 실행합니다. 다른 미리 보기가 8870을 쓰고 있다면 두 명령의 포트를 함께 바꾸세요.
+
+```sh
+python3 scripts/check_site.py http://127.0.0.1:8870/
+```
+
+- 첫 화면의 도구 링크와 가로 넘침, 상황 선택, 이자 예제, 초안과 진행 목록 탭을 375px와 1440px에서 확인합니다. 새 브라우저 환경에서 읽기 요청만 허용합니다.
+- 변경 파일과 검사 결과를 PR에 적습니다. 전체 검사와 로컬 화면 점검을 통과하고 검토자가 변경 내용을 확인한 커밋을 배포 대상으로 삼습니다.
+- 배포 후에는 Pages의 배포 커밋이 검토한 커밋과 맞는지 확인합니다. 아래 명령으로 같은 항목을 다시 확인합니다.
+
+```sh
+python3 scripts/check_site.py https://pro-se.seunggabi.com/
+```
+
+### 원복
+
+배포 전에 문제가 생기면 해당 변경을 보류합니다. 배포 뒤 문제가 생기면 실패한 주소·화면 폭·커밋을 기록합니다. 작업 폴더에 다른 수정이 없는지 확인하고, 최신 main에서 원복 브랜치를 만듭니다.
+
+```sh
+git fetch origin main
+git status --short
+git switch -c revert-guide origin/main
+git log --first-parent --oneline -10
+```
+
+목록에서 원인을 확인한 병합 커밋의 SHA를 아래 `MERGE_SHA` 자리에 넣습니다. 첫 번째 부모가 병합 전 main인지 확인합니다. 일반 커밋이면 `-m 1`을 뺍니다.
+
+```sh
+git revert -m 1 MERGE_SHA
+```
+
+원복 뒤 `scripts/check_batch.py`가 남아 있으면 `python3 scripts/check_batch.py`를 실행합니다. 해당 파일이 없는 버전으로 돌아갔다면 기존 검사 명령을 사용합니다.
+
+```sh
+python3 scripts/check_repo.py
+python3 scripts/check_draft.py --self-test
+python3 scripts/verify_citations.py
+```
+
+원복 대상 버전의 화면을 로컬에서 확인하고 원복 PR로 검토받습니다. 배포 뒤에도 같은 확인을 반복합니다. 도구를 추가하기 전 버전이라면 첫 화면과 기존 문서 링크를 직접 확인합니다.
+
 ## AI 앱에 올릴 묶음 파일 만들기
 
 주소를 열지 못하는 AI 앱에 올릴 파일은 `py scripts/bundle.py`로 만듭니다. 사례마다 AI 규칙, 사례 문서, 그 문서가 링크하는 서식을 한 파일로 합칩니다.

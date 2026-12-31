@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>사건 준비 도구 · 나홀로 고소·소송 안내</title>
+<link rel="stylesheet" href="style.css">
+<script src="guide.js" defer></script>
+</head>
+<body>
+<header><a href="../">← 나홀로 고소·소송 안내</a><a href="../docs/무료-창구.html">무료 상담 창구 ↗</a></header>
+<main>
+<h1>사건 준비 도구</h1>
+<p>참고용이며 법률 자문이 아닙니다. 이 도구는 입력한 내용을 서버로 보내지 않습니다.</p>
+<aside><strong>지금 위험하거나 방금 송금했다면</strong> <a href="../docs/시작하기.html#지금-급한가요">긴급 안내 먼저 보기 →</a></aside>
+<noscript>도구를 사용하려면 자바스크립트를 켜세요. <a href="../docs/시작하기.html">문서로 안내 보기</a></noscript>
+<nav aria-label="도구 선택">
+<a href="#guide">상황 찾기</a><a href="#calc">계산기</a><a href="#draft">초안 점검</a><a href="#tasks">진행 목록</a>
+</nav>
+<section id="guide">
+<h2>어디서 시작할까요?</h2>
+<p>사건의 구체적인 내용은 적지 마세요. 받은 서류가 있다면 제목부터 확인하세요.</p>
+<label for="route">내 상황</label>
+<select id="route" autocomplete="off">
+<option value="">상황을 선택하세요</option>
+<option value="notice">법원이나 관공서에서 서류를 받았어요</option>
+<option value="defense">경찰에서 연락이 왔거나 고소당했어요</option>
+<option value="loan">빌려준 돈을 못 받았어요</option>
+<option value="rent">임대차 보증금을 못 받았어요</option>
+<option value="fraud">중고거래에서 속았어요</option>
+<option value="debt">빚을 갚기 어려워요</option>
+<option value="other">다른 상황이에요</option>
+</select>
+<div id="papers" hidden>
+<label for="paper">받은 서류 제목</label>
+<select id="paper" autocomplete="off"><option value="notice">다른 서류 또는 잘 모르겠어요</option><option value="claim">소장</option><option value="order">지급명령</option></select>
+</div>
+<div id="links" aria-live="polite"></div>
+<a class="action" href="#tasks">준비할 일 확인하기 →</a>
+</section>
+<section id="calc" hidden>
+<h2>계산하기</h2>
+<form id="calculator" novalidate autocomplete="off">
+<label for="mode">계산할 항목</label>
+<select id="mode"><option value="interest">이자</option><option value="stamp">인지액</option><option value="period">기간</option></select>
+<div id="amountBox"><label for="amount">금액 (원)</label><input id="amount" inputmode="numeric" placeholder="예) 1000000"></div>
+<div id="dates"><label for="start" id="startLabel">시작일</label><input type="date" id="start"></div>
+<div id="interestBox"><label for="end">끝 날</label><input type="date" id="end">
+<label for="rate">연 이율 (%)</label><input inputmode="decimal" id="rate" placeholder="예) 4.1">
+<p>시작일과 끝 날을 모두 포함해 365일 기준으로 계산합니다. 중간 상환이나 이율 변경은 반영하지 않습니다.</p></div>
+<div id="periodBox" hidden><label for="count">기간</label><div class="pair"><input id="count" inputmode="numeric" placeholder="예) 14"><select aria-label="기간 단위" id="unit"><option>일</option><option>주</option><option>개월</option></select></div>
+<p>기준일 다음 날부터 셉니다. 공휴일과 사건별 예외는 반영하지 않습니다. 통지서와 담당 기관에서 실제 기한을 확인하세요.</p></div>
+<p id="stampNote" hidden>송달료는 제외합니다. 실제 납부 화면에서 금액을 확인하세요.</p>
+<button>계산하기</button>
+<output id="result" aria-live="polite"></output>
+</form>
+</section>
+<section id="draft" hidden>
+<h2>초안에서 놓친 곳 찾기</h2>
+<p><strong>상담 창구 등 다른 페이지로 이동하거나 새로고침하면 입력한 초안과 계산 결과가 지워집니다.</strong> 필요한 내용은 먼저 따로 저장하세요.</p>
+<p>실명과 계좌, 사건번호, 수사·재판 기록을 넣지 마세요. 피의자·피고인이라면 사건 내용은 적지 말고 <a href="../docs/무료-창구.html">상담 창구</a>를 확인하세요.</p>
+<p>빈칸 표시, 숫자로 쓴 날짜, 일부 국내 전화번호·주민번호·이메일 형식만 찾습니다. 실명이나 계좌번호 등은 직접 확인하세요.</p>
+<label for="text">개인정보를 지운 초안 (최대 10만 자)</label>
+<textarea id="text" rows="9" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="예) 작성일 2026-02-30&#10;청구 금액 [ ]원"></textarea>
+<div class="buttons"><button id="check">줄별 점검</button><button class="secondary" id="mask">개인정보 형식 가리기</button><button class="secondary" id="clear">모두 지우기</button></div>
+<output id="findings" aria-live="polite"></output>
+</section>
+<section id="tasks" hidden>
+<h2>진행 목록</h2>
+<p id="topic"></p>
+<p>체크한 내용은 현재 화면에서만 유지합니다. 새로고침하기 전에 인쇄하거나 PDF로 저장하세요.</p>
+<progress id="progress" value="0" max="1"></progress><strong id="score" aria-live="polite"></strong>
+<div id="items"></div>
+<div class="buttons"><button id="print">목록 인쇄</button><button class="secondary" id="reset">체크 해제</button></div>
+</section>
+<footer><a href="../docs/시작하기.html">전체 상황 보기</a> · <a href="../DISCLAIMER.html">면책과 이용 조건</a></footer>
+</main>
+</body></html>

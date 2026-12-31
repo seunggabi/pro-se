@@ -1,0 +1,211 @@
+"use strict";
+
+const byId = id => document.getElementById(id);
+const value = id => byId(id).value.trim();
+const routes = {
+  notice: ["받은 서류의 제목과 기한 확인", "docs/시작하기.html#받은-서류의-제목으로-찾기"],
+  claim: ["소장을 받았을 때", "docs/civil/06-소장을-받았을-때.html", "답변서-예시"],
+  order: ["지급명령을 받았을 때", "docs/시작하기.html#6-소장이나-지급명령을-받았다", "지급명령-이의신청서-예시"],
+  defense: ["고소당했을 때", "docs/criminal/05-고소당했을-때.html"],
+  loan: ["대여금 사례와 대입표", "cases/civil/대여금.html", "소장-대여금-예시", "지급명령신청서-예시"],
+  rent: ["보증금 반환 사례와 대입표", "cases/civil/임대차보증금.html", "소장-보증금-예시"],
+  fraud: ["중고거래 사기 사례와 대입표", "cases/criminal/중고거래-사기.html", "고소장-사기-예시"],
+  debt: ["개인회생·파산 신청 안내", "docs/civil/08-개인회생-파산-신청.html"],
+  other: ["전체 상황별 안내", "docs/시작하기.html#내-상황-고르기"]
+};
+
+function navigate() {
+  const tabs = [...document.querySelectorAll("nav a")];
+  const current = tabs.find(tab => tab.hash === location.hash) || tabs[0];
+  for (const tab of tabs) {
+    byId(tab.hash.slice(1)).hidden = tab !== current;
+    if (tab === current) tab.setAttribute("aria-current", "page");
+    else tab.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+  if (location.hash) current.focus({preventScroll: true});
+}
+window.addEventListener("hashchange", navigate);
+navigate();
+
+const completed = new Map();
+function showRoute() {
+  const route = value("route");
+  byId("papers").hidden = route !== "notice";
+  const key = route === "notice" ? value("paper") : route;
+  const [title, path, ...forms] = routes[key] || routes.other;
+  const links = byId("links");
+  links.replaceChildren();
+  function link(label, href) {
+    const a = document.createElement("a");
+    a.href = "../" + href;
+    a.textContent = label + " →";
+    links.append(a);
+  }
+  if (key) {
+    link(title, path);
+    for (const form of forms) link(form.replaceAll("-", " "), "templates/" + form + ".html");
+    link("무료 상담 창구", "docs/무료-창구.html");
+  }
+  const steps = ["받은 서류와 날짜, 정해진 일정을 확인했습니다",
+    "필요한 절차와 준비 자료를 안내서에서 확인했습니다"];
+  if (key === "defense") {
+    steps.push("출석 일정과 연락할 곳을 확인했습니다", "변호인 또는 상담 창구를 확인했습니다");
+  } else {
+    if (forms.length) steps.push("내 상황에 맞는 서식을 공식 서식과 비교했습니다");
+    steps.push("필요한 자료를 정리했습니다", "제출할 곳과 기한을 직접 확인했습니다",
+      "제출한 서류와 접수 내역을 보관했습니다", "다음에 확인할 일정을 기록했습니다");
+  }
+  byId("topic").textContent = key ? title : "공통 준비 사항";
+  if (!completed.has(key)) completed.set(key, new Set());
+  const done = completed.get(key);
+  function update() {
+    byId("progress").max = steps.length;
+    byId("progress").value = done.size;
+    byId("score").textContent = done.size + " / " + steps.length + " 완료";
+  }
+  byId("items").replaceChildren(...steps.map((step, i) => {
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = done.has(i);
+    box.onchange = () => {
+      if (box.checked) done.add(i);
+      else done.delete(i);
+      update();
+    };
+    const label = document.createElement("label");
+    label.append(box, step);
+    return label;
+  }));
+  byId("reset").onclick = () => { done.clear(); showRoute(); };
+  update();
+}
+byId("route").onchange = () => { byId("paper").selectedIndex = 0; showRoute(); };
+byId("paper").onchange = showRoute;
+byId("print").onclick = () => window.print();
+showRoute();
+
+function configure() {
+  const mode = value("mode");
+  byId("amountBox").hidden = mode === "period";
+  byId("dates").hidden = mode === "stamp";
+  byId("startLabel").textContent = mode === "period" ? "기준일" : "시작일";
+  byId("interestBox").hidden = mode !== "interest";
+  byId("periodBox").hidden = mode !== "period";
+  byId("stampNote").hidden = mode !== "stamp";
+  byId("result").textContent = "";
+}
+byId("mode").onchange = configure;
+byId("calculator").oninput = () => { byId("result").textContent = ""; };
+configure();
+
+function positive(id) {
+  const raw = value(id);
+  if (id === "amount" && raw.replaceAll(",", "").length > 18) throw Error("금액은 18자리까지 입력하세요.");
+  if (id === "count" && raw.length > 5) throw Error("기간은 5자리까지 입력하세요.");
+  if (!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(raw) || !BigInt(raw.replaceAll(",", ""))) {
+    throw Error("금액이나 기간에 0보다 큰 정수를 입력하세요.");
+  }
+  return BigInt(raw.replaceAll(",", ""));
+}
+function dateInput(id) {
+  const text = value(id);
+  if (!/^\d{4}-\d\d-\d\d$/.test(text)) throw Error("날짜를 확인하세요.");
+  return new Date(text + "T00:00:00Z");
+}
+function period() {
+  const last = dateInput("start");
+  const n = Number(positive("count"));
+  if (value("unit") === "개월") {
+    // 기준일 다음 날과 대응하는 날이 없으면 해당 월 말일까지 센다.
+    last.setUTCDate(last.getUTCDate() + 1);
+    const day = last.getUTCDate();
+    last.setUTCMonth(last.getUTCMonth() + n + 1, 0);
+    last.setUTCDate(Math.min(day - 1, last.getUTCDate()));
+  } else {
+    last.setUTCDate(last.getUTCDate() + n * (value("unit") === "주" ? 7 : 1));
+  }
+  if (last.getUTCFullYear() > 9999) throw Error("기간이 너무 깁니다.");
+  const prep = new Date(last);
+  while ([0, 6].includes(prep.getUTCDay())) prep.setUTCDate(prep.getUTCDate() - 1);
+  const format = d => d.toISOString().slice(0, 10) + " (" + "일월화수목금토"[d.getUTCDay()] + ")";
+  return "계산상 마지막 날  " + format(last) + "\n주말을 피한 준비일  " + format(prep);
+}
+
+const won = amount => amount.toLocaleString("ko-KR") + "원";
+function stamps(v) {
+  // 배수를 먼저 적용하고 끝수를 버리도록 1만 배 단위에서 계산한다.
+  const raw = v < 10000000n ? v * 50n :
+    v < 100000000n ? v * 45n + 50000000n :
+    v < 1000000000n ? v * 40n + 550000000n : v * 35n + 5550000000n;
+  return [["소장", raw], ["지급명령", raw / 10n], ["항소장", raw * 3n / 2n], ["상고장", raw * 2n]]
+    .map(([name, amount]) => {
+      const paper = amount < 10000000n ? 1000n : amount / 1000000n * 100n;
+      return name + " · 종이 " + won(paper) + " / 전자 " + won(paper * 9n / 1000n * 100n);
+    }).join("\n");
+}
+function calculate() {
+  if (value("mode") === "period") return period();
+  const amount = positive("amount");
+  if (value("mode") === "stamp") return stamps(amount);
+  const days = (dateInput("end") - dateInput("start")) / 86400000 + 1;
+  if (days < 1) throw Error("끝 날은 시작일보다 빠를 수 없습니다.");
+  const rate = value("rate");
+  if (rate.length > 16) throw Error("이율은 소수점을 포함해 16자까지 입력하세요.");
+  if (!/^\d+(\.\d+)?$/.test(rate)) throw Error("연 이율을 0 이상의 숫자로 입력하세요.");
+  const scale = 10n ** BigInt((rate.split(".")[1] || "").length);
+  const interest = amount * BigInt(rate.replace(".", "")) * BigInt(days) / (36500n * scale);
+  return days + "일 동안의 이자  " + won(interest);
+}
+byId("calculator").onsubmit = event => {
+  event.preventDefault();
+  try { byId("result").textContent = calculate(); }
+  catch (error) { byId("result").textContent = error.message; }
+};
+
+const text = byId("text");
+const findings = byId("findings");
+const privateInfo = /(?<!\d)(?:\d{6}[- ]?[1-8]\d{6}|01[016789][- .]?\d{3,4}[- .]?\d{4}|0(?:2|[3-6]\d)[- .]?\d{3,4}[- .]?\d{4})(?!\d)|(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+function inspect(line) {
+  const issues = [];
+  if (/\[\s*\]|_{2,}|○{2,}|\[가림\]/.test(line)) issues.push("빈칸 또는 가림 표시");
+  if (line.search(privateInfo) !== -1) issues.push("개인정보 형식");
+  for (const [, y, m, d] of line.matchAll(/(?<!\d)(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})(?!\d)/g)) {
+    const iso = [y, m.padStart(2, "0"), d.padStart(2, "0")].join("-");
+    const date = new Date(iso + "T00:00:00Z");
+    if (+y === 0 || isNaN(date) || !date.toISOString().startsWith(iso)) {
+      issues.push("없는 날짜");
+      break;
+    }
+  }
+  return issues;
+}
+text.oninput = () => { findings.textContent = ""; };
+function canInspect() {
+  if (text.value.length <= 100000) return true;
+  findings.textContent = "10만 자를 넘었습니다. 초안을 나눠서 점검하세요. 아직 처리하지 않았습니다.";
+  return false;
+}
+byId("check").onclick = () => {
+  if (!canInspect()) return;
+  if (!text.value.trim()) { findings.textContent = "점검할 초안을 입력하세요."; return; }
+  const flagged = [];
+  text.value.split("\n").forEach((line, index) => {
+    const issues = inspect(line);
+    if (issues.length) flagged.push((index + 1) + "행 · " + issues.join(", "));
+  });
+  findings.textContent = flagged.join("\n") || "지정한 형식이 발견되지 않았습니다. 원문과 직접 대조하세요.";
+};
+byId("mask").onclick = () => {
+  if (!canInspect()) return;
+  let count = 0;
+  text.value = text.value.replace(privateInfo, () => { count++; return "[가림]"; });
+  findings.textContent = count + "곳을 가렸습니다. 이름과 계좌 등은 직접 확인하세요.";
+};
+function clearDraft() { text.value = ""; findings.textContent = ""; }
+byId("clear").onclick = clearDraft;
+window.addEventListener("pagehide", () => {
+  clearDraft();
+  byId("calculator").reset();
+  configure();
+});
