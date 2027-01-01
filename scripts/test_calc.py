@@ -11,6 +11,18 @@ CASES = json.loads(Path(__file__).with_name("calc_cases.json").read_text(encodin
 
 
 class CalculatorTests(unittest.TestCase):
+    def test_closed_dates(self):
+        closed = calc.closed_dates("2027-01-04, 2027-01-01,2027-01-04")
+        last = calc.deadline(date(2026, 12, 28), "7일")
+        self.assertEqual(last, date(2027, 1, 4))
+        prep = calc.weekday_before(last, closed)
+        self.assertEqual(prep, date(2026, 12, 31))
+        self.assertIn("DTSTART;VALUE=DATE:20261231", calc.calendar_file(prep))
+        self.assertEqual(calc.closed_dates("2028-02-29"), {date(2028, 2, 29)})
+        for invalid in ("2027-02-29", "2027-01-01,", "20270101", "0000-01-01"):
+            with self.assertRaises(SystemExit):
+                calc.closed_dates(invalid)
+
     def test_interest_cases(self):
         for case in CASES["interest"]:
             dates = date.fromisoformat(case["start"]), date.fromisoformat(case["end"])

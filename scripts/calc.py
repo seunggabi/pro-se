@@ -9,7 +9,7 @@
 충당: 갚은 돈을 이자에 먼저, 남으면 원금에 채운다(민법 제479조). 갚음과 이율은 여러 번 쓸 수 있다.
   이율 뒤의 날짜는 새 이율을 처음 쓰는 날이다(소장을 송달받은 날의 다음 날 등).
   빚이 여럿이거나, 순서를 따로 합의했거나, 물어 줄 비용이 있으면 맞지 않는다.
-기한: 받은 날은 빼고 센다(민법 제157조, 제160조). 7일, 2주, 3개월처럼 적는다. 공휴일은 모른다.
+기한: 받은 날은 빼고 센다(민법 제157조, 제160조). 7일, 2주, 3개월처럼 적는다. 준비일에 제외할 휴무일은 --휴무일 2027-01-01,2027-01-04처럼 끝에 적는다.
   끝에 파일 이름을 적으면 휴대전화 달력에 넣을 파일을 만든다.
 
 인지액: 민사소송 등 인지법 제2조(소장), 제3조(항소 1.5배, 상고 2배),
@@ -104,8 +104,20 @@ def deadline(received, period):
         return date(y + (month == 11), (month + 1) % 12 + 1, 1) - timedelta(1)
 
 
-def weekday_before(d):
-    return d - timedelta(max(0, d.weekday() - 4))
+def weekday_before(d, closed=()):
+    while d.weekday() >= 5 or d in closed:
+        d -= timedelta(1)
+    return d
+
+
+def closed_dates(text):
+    items = [part.strip() for part in text.split(",")]
+    try:
+        if any(not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", part) for part in items):
+            raise ValueError
+        return {date.fromisoformat(part) for part in items}
+    except ValueError:
+        raise SystemExit("휴무일은 실제 날짜를 YYYY-MM-DD 형식으로 쉼표로 구분하세요.") from None
 
 
 def calendar_file(day):
@@ -113,7 +125,7 @@ def calendar_file(day):
     alarms = "".join(f"BEGIN:VALARM\nACTION:DISPLAY\nDESCRIPTION:서류 내는 날 확인\nTRIGGER:-P{n}D\nEND:VALARM\n" for n in (7, 3, 1))
     text = ("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//pro-se//calc//KO\nBEGIN:VEVENT\n"
             f"UID:{day:%Y%m%d}@pro-se\nDTSTAMP:{day:%Y%m%d}T000000Z\nDTSTART;VALUE=DATE:{day:%Y%m%d}\n"
-            f"DTEND;VALUE=DATE:{day + timedelta(1):%Y%m%d}\nSUMMARY:서류 내는 날(늦어도 오늘)\n{alarms}END:VEVENT\nEND:VCALENDAR\n")
+            f"DTEND;VALUE=DATE:{day + timedelta(1):%Y%m%d}\nSUMMARY:서류 준비일(실제 기한 별도 확인)\n{alarms}END:VEVENT\nEND:VCALENDAR\n")
     return text.replace("\n", "\r\n")
 
 
@@ -140,6 +152,12 @@ def demo():
 
 
 def main(a):
+    closed = set()
+    if a[:1] == ["기한"] and "--휴무일" in a:
+        if a.index("--휴무일") != len(a) - 2 or a.count("--휴무일") != 1:
+            raise SystemExit("명령 끝에 --휴무일 2027-01-01처럼 적으세요.")
+        closed = closed_dates(a[-1])
+        a = a[:-2]
     if len(a) == 2 and a[0] == "인지":
         print("서류        종이      전자")
         for k, (paper, elec) in stamps(int(a[1])).items():
@@ -156,11 +174,12 @@ def main(a):
         print("빚이 여럿이거나 갚는 순서를 따로 합의했거나 물어 줄 비용이 있으면 이 계산이 맞지 않습니다.")
     elif len(a) in (3, 4) and a[0] == "기한":
         last = deadline(date.fromisoformat(a[1]), a[2])
-        safe = weekday_before(last)
+        safe = weekday_before(last, closed)
         print(f"세어 본 마지막 날: {last} ({'월화수목금토일'[last.weekday()]})")
-        print(f"늦어도 이날까지 내세요: {safe} ({'월화수목금토일'[safe.weekday()]}). 공휴일이면 그 전 평일입니다.")
-        print("받은 날부터 세는 기한만 맞습니다. 형사 항소처럼 선고한 날부터 세는 기한은 선고한 날을 넣으세요.")
-        print("서류가 그날까지 도착해야 합니다. 통지서를 보고 담당 기관에 마지막 날을 확인하세요.")
+        print(f"준비일: {safe} ({'월화수목금토일'[safe.weekday()]}). 주말과 직접 입력한 휴무일만 피했습니다.")
+        print("기준일 다음 날부터 셌습니다. 준비일은 법정 기한이 아닙니다. 담당 기관에 실제 기한을 확인하세요.")
+        if safe <= date.fromisoformat(a[1]):
+            raise SystemExit("기준일 이후 준비할 평일이 없습니다. 즉시 담당 기관에 문의하세요. 달력은 만들지 않았습니다.")
         if len(a) == 4:
             with open(a[3], "x", encoding="utf-8", newline="") as f:
                 f.write(calendar_file(safe))
