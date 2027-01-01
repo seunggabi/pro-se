@@ -143,7 +143,7 @@ def citation_numbers(line, link, art, multiple):
     if "준용" in art or "계산값" in line or not line.startswith("))", link.end()):
         return []
     before = line[:link.start()].replace("**", "")
-    match = re.search(r"(?<![\d,.-])(\d+\s?(?:년|개월|주|일))(?:입니다)?\(\[[^\]]+\]\($", before)
+    match = re.search(r"(?<![\d,.-])(\d+\s?(?:년|개월|주|일))(?:입니다)?\s*\(\[[^\]]+\]\($", before)
     return [match.group(1)] if match else []
 
 

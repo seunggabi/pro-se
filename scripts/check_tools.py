@@ -95,6 +95,14 @@ def run(pw, address):
         p.fill("#count", str(n))
         p.select_option("#unit", u)
         assert str(calc.deadline(datetime.date.fromisoformat(d), str(n) + u)) in go()
+    for start, n, unit, closed, last, prep in CASES["period"]:
+        p.fill("#start", start)
+        p.fill("#count", str(n))
+        p.select_option("#unit", unit)
+        p.fill("#closed", closed)
+        result = go().splitlines()
+        assert last in result[0] and (prep or "평일이 없습니다") in result[1], result
+    p.select_option("#unit", "일")
     p.fill("#start", "2026-12-28")
     p.fill("#count", "7")
     p.fill("#closed", "2027-01-01, 2027-01-04")

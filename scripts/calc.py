@@ -104,8 +104,12 @@ def deadline(received, period):
         return date(y + (month == 11), (month + 1) % 12 + 1, 1) - timedelta(1)
 
 
+# 관공서의 공휴일에 관한 규정 제2조와 국경일에 관한 법률 제2조의 양력 고정일만 적용한다.
+FIXED = {"01-01", "03-01", "05-01", "05-05", "06-06", "07-17", "08-15", "10-03", "10-09", "12-25"}
+
+
 def weekday_before(d, closed=()):
-    while d.weekday() >= 5 or d in closed:
+    while d.weekday() >= 5 or d in closed or (d.year >= 2026 and d.isoformat()[5:] in FIXED):
         d -= timedelta(1)
     return d
 
@@ -176,10 +180,11 @@ def main(a):
         last = deadline(date.fromisoformat(a[1]), a[2])
         safe = weekday_before(last, closed)
         print(f"세어 본 마지막 날: {last} ({'월화수목금토일'[last.weekday()]})")
-        print(f"준비일: {safe} ({'월화수목금토일'[safe.weekday()]}). 주말과 직접 입력한 휴무일만 피했습니다.")
         print("기준일 다음 날부터 셌습니다. 준비일은 법정 기한이 아닙니다. 담당 기관에 실제 기한을 확인하세요.")
         if safe <= date.fromisoformat(a[1]):
             raise SystemExit("기준일 이후 준비할 평일이 없습니다. 즉시 담당 기관에 문의하세요. 달력은 만들지 않았습니다.")
+        print(f"준비일: {safe} ({'월화수목금토일'[safe.weekday()]}). 주말, 2026년부터의 양력 고정 공휴일과 입력한 휴무일을 피했습니다.")
+        print("음력·대체·임시공휴일과 선거일 등은 직접 입력하세요.")
         if len(a) == 4:
             with open(a[3], "x", encoding="utf-8", newline="") as f:
                 f.write(calendar_file(safe))

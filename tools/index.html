@@ -53,8 +53,10 @@
 <div id="periodBox" hidden><label for="count">기간</label><div class="pair"><input id="count" inputmode="numeric" placeholder="예) 14"><select aria-label="기간 단위" id="unit"><option>일</option><option>주</option><option>개월</option></select></div>
 <label for="closed">준비일에서 제외할 휴무일 (선택)</label>
 <input id="closed" maxlength="4096" aria-describedby="closedHelp" placeholder="예) 2027-01-01, 2027-01-04">
-<p id="closedHelp">공휴일은 자동으로 불러오지 않습니다. 확인한 날짜를 YYYY-MM-DD 형식으로 쉼표로 구분하세요.</p>
-<p>기준일 다음 날부터 셉니다. 준비일은 주말과 입력한 휴무일을 피해 앞당긴 날짜입니다. <strong>실제 제출 기한은 담당 기관에 확인하세요.</strong></p></div>
+<p id="closedHelp">2026년부터 양력 고정 공휴일 10개를 반영합니다. 음력·대체·임시공휴일과 선거일 등은 직접 입력하세요. 날짜는 YYYY-MM-DD 형식으로 쉼표로 구분하세요.</p>
+<details><summary>자동 반영하는 공휴일 10개</summary>
+<p>1월 1일, 삼일절, 노동절, 어린이날, 현충일, 제헌절, 광복절, 개천절, 한글날, 성탄절입니다. 대체공휴일은 별도로 입력하세요.</p></details>
+<p>기준일 다음 날부터 셉니다. 준비일은 주말과 위 휴무일을 피해 앞당긴 날짜입니다. <strong>실제 제출 기한은 담당 기관에 확인하세요.</strong></p></div>
 <p id="stampNote" hidden>송달료는 제외합니다. 실제 납부 화면에서 금액을 확인하세요.</p>
 <button>계산하기</button>
 <output id="result" aria-live="polite"></output>

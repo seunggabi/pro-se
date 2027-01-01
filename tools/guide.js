@@ -140,7 +140,11 @@ function period() {
   }
   if (last.getUTCFullYear() > 9999) throw Error("기간이 너무 깁니다.");
   const prep = new Date(last);
-  while ([0, 6].includes(prep.getUTCDay()) || closed.has(prep.getTime())) prep.setUTCDate(prep.getUTCDate() - 1);
+  const fixed = new Set(["01-01", "03-01", "05-01", "05-05", "06-06", "07-17", "08-15", "10-03", "10-09", "12-25"]);
+  while ([0, 6].includes(prep.getUTCDay()) || closed.has(prep.getTime()) ||
+         (prep.getUTCFullYear() >= 2026 && fixed.has(prep.toISOString().slice(5, 10)))) {
+    prep.setUTCDate(prep.getUTCDate() - 1);
+  }
   const format = d => d.toISOString().slice(0, 10) + " (" + "일월화수목금토"[d.getUTCDay()] + ")";
   if (prep <= start) return "계산상 마지막 날  " + format(last) +
     "\n기준일 이후 준비할 평일이 없습니다. 즉시 담당 기관에 문의하세요.";

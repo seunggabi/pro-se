@@ -36,6 +36,8 @@ class LawTest(unittest.TestCase):
         for text in (f"7일({first}, {second})", f"계산값 3년({first}), 2년({second})",
                      f"5만원({first}), 3일({second})", f"7일 뒤 신청({first}), 30일({second})"):
             self.assertEqual(v.citation_numbers(text, v.LINK.search(text), "", True), [])
+        spaced = f"7일 ({first}), 30일({second})"
+        self.assertEqual(v.citation_numbers(spaced, v.LINK.search(spaced), "", True), ["7일"])
         single = f"7일 또는 5만원({first})"
         self.assertEqual(v.citation_numbers(single, v.LINK.search(single), "", False), ["7일", "5만원"])
 
