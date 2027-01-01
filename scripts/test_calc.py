@@ -14,6 +14,14 @@ CASES = json.loads(Path(__file__).with_name("calc_cases.json").read_text(encodin
 
 
 class CalculatorTests(unittest.TestCase):
+    def test_cost(self):
+        for kind, people, court, paper, electronic in CASES["cost"]:
+            rows = calc.filing_cost(20_000_000, kind, people, court)
+            self.assertEqual([r[-1] for r in rows], [paper, electronic], kind)
+        for args in [(30_000_001, "소액", 2, "지법"), (100, "일반", 2, "시군"), (100, "소액", 1, "지법")]:
+            with self.assertRaises(SystemExit):
+                calc.filing_cost(*args)
+
     def test_period(self):
         for start, n, unit, closed, last, prep in CASES["period"]:
             first = date.fromisoformat(start)

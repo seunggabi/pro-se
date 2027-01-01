@@ -4,6 +4,7 @@
   py scripts/calc.py 이자 3000000 2026-01-10 2026-12-25 5
   py scripts/calc.py 충당 5000000 2019-07-01 2019-12-31 5 갚음 2019-12-20 3000000
   py scripts/calc.py 충당 5000000 2026-01-10 2026-12-25 5 이율 2026-11-02 12
+  py scripts/calc.py 비용 20000000 소액 2 지법
   py scripts/calc.py 기한 2026-12-14 2주 기한.ics
 
 충당: 갚은 돈을 이자에 먼저, 남으면 원금에 채운다(민법 제479조). 갚음과 이율은 여러 번 쓸 수 있다.
@@ -14,7 +15,8 @@
 
 인지액: 민사소송 등 인지법 제2조(소장), 제3조(항소 1.5배, 상고 2배),
 제7조(지급명령 10분의 1), 제16조(전자 제출 10분의 9).
-송달료와 인도·등기 사건의 소송목적의 값은 계산하지 않는다. 납부 화면의 금액을 따른다.
+비용: 소액·일반·지급명령·항소 중 하나, 본인을 포함한 전체 당사자 수, 지법 또는 시군을 적는다.
+인도·등기 사건의 소송목적의 값은 계산하지 않는다. 납부 화면의 금액을 따른다.
 결과는 참고용이다. 내기 전에 법원 납부 화면과 대조한다.
 """
 import re
@@ -46,6 +48,22 @@ def stamps(v):
     rows = {"소장": base, "지급명령": base / 10, "항소장": base * Fraction(3, 2), "상고장": base * 2}
     # 전자 제출은 종이 인지액의 9/10, 100원 미만 버림(1,000원이면 900원). docs/civil/01 의 표와 같은 방법.
     return {k: (floor100(x), floor100(x) * 9 // 1000 * 100) for k, x in rows.items()}
+
+
+def filing_cost(amount, kind, people, court):
+    rounds = {"지법": {"소액": 10, "일반": 15, "지급명령": 6, "항소": 12},
+              "시군": {"소액": 3, "지급명령": 1}}.get(court, {}).get(kind)
+    if not rounds or not 2 <= people <= 9999:
+        raise SystemExit("법원과 사건 유형을 확인하고 전체 당사자 수를 2~9999명으로 적으세요.")
+    if kind == "소액" and amount > 30_000_000:
+        raise SystemExit("소액사건의 소가가 3천만원을 넘습니다. 사건 유형을 확인하세요.")
+    stamp = stamps(amount)[{"지급명령": "지급명령", "항소": "항소장"}.get(kind, "소장")]
+    rows = []
+    for electronic, fee in enumerate(stamp):
+        count = people - int(electronic and rounds > 6)
+        service = 5640 * count * rounds
+        rows.append((fee, count, rounds, service, fee + service))
+    return rows
 
 
 def interest(principal, start, end, rate):
@@ -108,8 +126,38 @@ def deadline(received, period):
 FIXED = {"01-01", "03-01", "05-01", "05-05", "06-06", "07-17", "08-15", "10-03", "10-09", "12-25"}
 
 
+EXTRA_DAYS = {
+    "2026-02-16": "설날 전날",
+    "2026-02-17": "설날",
+    "2026-02-18": "설날 다음 날",
+    "2026-03-02": "대체공휴일(3·1절)",
+    "2026-05-24": "부처님오신날",
+    "2026-05-25": "대체공휴일(부처님오신날)",
+    "2026-06-03": "제9회 전국동시지방선거",
+    "2026-08-17": "대체공휴일(광복절)",
+    "2026-09-24": "추석 전날",
+    "2026-09-25": "추석",
+    "2026-09-26": "추석 다음 날",
+    "2026-10-05": "대체공휴일(개천절)",
+    "2027-02-06": "설날 전날",
+    "2027-02-07": "설날",
+    "2027-02-08": "설날 다음 날",
+    "2027-02-09": "대체공휴일(설날)",
+    "2027-05-03": "대체공휴일(노동절)",
+    "2027-05-13": "부처님오신날",
+    "2027-07-19": "대체공휴일(제헌절)",
+    "2027-08-16": "대체공휴일(광복절)",
+    "2027-09-14": "추석 전날",
+    "2027-09-15": "추석",
+    "2027-09-16": "추석 다음 날",
+    "2027-10-04": "대체공휴일(개천절)",
+    "2027-10-11": "대체공휴일(한글날)",
+    "2027-12-27": "대체공휴일(기독탄신일)"
+}
+
+
 def weekday_before(d, closed=()):
-    while d.weekday() >= 5 or d in closed or (d.year >= 2026 and d.isoformat()[5:] in FIXED):
+    while d.weekday() >= 5 or d in closed or d.isoformat() in EXTRA_DAYS or (d.year >= 2026 and d.isoformat()[5:] in FIXED):
         d -= timedelta(1)
     return d
 
@@ -162,7 +210,12 @@ def main(a):
             raise SystemExit("명령 끝에 --휴무일 2027-01-01처럼 적으세요.")
         closed = closed_dates(a[-1])
         a = a[:-2]
-    if len(a) == 2 and a[0] == "인지":
+    if len(a) == 5 and a[0] == "비용":
+        rows = filing_cost(int(a[1]), a[2], int(a[3]), a[4])
+        for mode, (fee, count, rounds, service, total) in zip(("종이", "전자"), rows):
+            print(f"{mode} · 인지 {fee:,}원 + 송달료 {service:,}원 ({count}명 × {rounds}회 × 5,640원) = {total:,}원")
+        print("2026년 7월 단가 기준입니다. 전자 제출은 본인 1명 동의 기준입니다. 예상액이므로 법원 납부 화면에서 확인하세요.")
+    elif len(a) == 2 and a[0] == "인지":
         print("서류        종이      전자")
         for k, (paper, elec) in stamps(int(a[1])).items():
             print(f"{k:<8}{paper:>10,}{elec:>10,}")
@@ -184,7 +237,7 @@ def main(a):
         if safe <= date.fromisoformat(a[1]):
             raise SystemExit("기준일 이후 준비할 평일이 없습니다. 즉시 담당 기관에 문의하세요. 달력은 만들지 않았습니다.")
         print(f"준비일: {safe} ({'월화수목금토일'[safe.weekday()]}). 주말, 2026년부터의 양력 고정 공휴일과 입력한 휴무일을 피했습니다.")
-        print("음력·대체·임시공휴일과 선거일 등은 직접 입력하세요.")
+        print("2026·2027년은 설·추석·부처님오신날·대체공휴일과 2026년 지방선거일도 반영합니다. 추가 임시공휴일 등은 직접 입력하세요.")
         if len(a) == 4:
             with open(a[3], "x", encoding="utf-8", newline="") as f:
                 f.write(calendar_file(safe))

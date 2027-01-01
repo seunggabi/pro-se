@@ -82,7 +82,19 @@ def run(pw, address):
         result = go()
         expected = [f"{k} · 종이 {v:,}원 / 전자 {e:,}원" for k, (v, e) in case["expected"].items()]
         assert result.splitlines() == expected, (case, result)
+    p.select_option("#mode", "cost")
+    p.fill("#amount", "20000000")
+    for kind, people, court, paper, electronic in CASES["cost"]:
+        p.select_option("#court", court)
+        p.select_option("#kind", kind)
+        p.fill("#people", str(people))
+        result = go().splitlines()
+        assert [row.split(" = ")[-1] for row in result] == [f"{total:,}원" for total in (paper, electronic)], result
+        fit()
+    p.select_option("#kind", "일반")
+    assert "시·군법원" in go()
     p.select_option("#mode", "period")
+    assert sorted(calc.EXTRA_DAYS) == p.evaluate("Array.from(extraDays).sort()")
     for d, n, u in [
         ("2026-09-30", 3, "개월"),
         ("2026-01-31", 3, "개월"),

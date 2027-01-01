@@ -4,6 +4,7 @@
   py scripts/check_draft.py 내서류.txt --today 2026-12-25
   py scripts/check_draft.py - < 내서류.txt
   py scripts/check_draft.py 내서류.md --facts 메모.txt   메모에 없는 금액과 날짜를 알린다
+  py scripts/check_draft.py 내서류.md --attachments 증거폴더
   py scripts/check_draft.py --self-test
 
 파일 하나에 서류 하나만 넣는다. 결과는 "멈춤"(꼭 고칠 것)과 "확인"(직접 볼 것)으로 나온다.
@@ -12,6 +13,8 @@
 개인정보가 새지 않게 초안의 글자는 출력하지 않고 줄 번호만 알린다.
 """
 import argparse
+import claim_checks
+from collections import Counter
 import contextlib
 import io
 import re
@@ -36,8 +39,13 @@ HAN = rf"(?<![가-힣\d,])(?:금[ \t]*)?((?:\d[\d,]*[ \t]*)?{NUM}+(?:[ \t]{NUM}+
 DIGIT = r"(?:금|₩|￦)?[ \t]*(\d[\d,]*)[ \t]*원?정?"
 AMOUNTS = [re.compile(rf"{HAN}[ \t]*\([ \t]*{DIGIT}[ \t]*\)"),
            re.compile(rf"(?<![\d,])(\d[\d,]*)[ \t]*원정?[ \t]*\([ \t]*{HAN}[ \t]*\)")]
-EXHIBIT = re.compile(r"(?<![가-힣])([갑을병])\s*제?\s*(\d+(?:\s*,\s*\d+)*)\s*호증(?:\s*의\s*(\d+))?")
-RANGE = re.compile(r"([갑을병])\s*제?\s*(\d+)\s*호증\s*(?:내지|부터|~)\s*[갑을병]?\s*제?\s*(\d+)\s*호증")
+NUMBER = r"\d{1,5}"
+SERIES = rf"{NUMBER}(?:\s*,\s*{NUMBER})*"
+EXHIBIT = re.compile(rf"(?<![가-힣])([갑을병])\s*제?\s*({SERIES})\s*호증(?:\s*의\s*({SERIES}))?")
+RANGE = re.compile(rf"([갑을병])\s*제?\s*({NUMBER})\s*호증\s*(?:내지|부터|~)\s*\1?\s*제?\s*({NUMBER})\s*호증")
+FILE_NUMBER = re.compile(
+    rf"^\s*\[?([갑을병])\s*제?\s*({NUMBER})(?:\s*호증)?(?:\s*(?:의|-)\s*({NUMBER}))?(?=$|[\s_.)\](-])"
+)
 
 TOKEN = r"(?:\d[\d,]*(?:\.\d+)?|[일이삼사오육칠팔구십백천만억조])"
 MONEY = re.compile(rf"(?<![\d,.몇수])(?!(?<=[가-힣])(?<!금)[일이삼사오육칠팔구십백천만억조])({TOKEN}(?:[ ]?{TOKEN})*)[ \t]*(원(?![고룸칙인]))?")
@@ -202,7 +210,7 @@ def bad_sums(lines):
     return out
 
 
-def check(text, today, facts=None):
+def check(text, today, facts=None, attachments=None):
     """(서류 이름, [(단계, 줄 번호 또는 0, 안내)])"""
     text = unicodedata.normalize("NFC", text).replace("\r\n", "\n")
     lines = text.split("\n")
@@ -214,6 +222,7 @@ def check(text, today, facts=None):
     dated = [i for i, t in enumerate(tight) if DATED.match(t)]
     memo = None if facts is None else memo_values(facts)
     told = [set(), set()]  # 같은 값은 처음 나온 줄만 알린다
+    out += [(LOOK, n, message) for n, message in claim_checks.check(lines)]
     out += [(LOOK, n, "합계가 위 줄들을 더한 값과 다릅니다. 다시 계산해 주세요.") for n in bad_sums(lines)]
 
     for i, s in enumerate(lines):
@@ -260,21 +269,81 @@ def check(text, today, facts=None):
             out.append((STOP, 0, f"서명 자리가 보이지 않습니다. 날짜 아래에 \"{who} 이름 (서명 또는 날인)\"을 적어 주세요."))
         if not any(re.search(office, t) for t in tight):
             out.append((STOP, 0, ("낼 기관" if kind == "고소장" else "낼 법원") + " 이름이 보이지 않습니다. 맨 아래에 \"○○ 귀중\" 꼴로 적어 주세요."))
-    out += exhibits(lines, heads, dated, kind)
+    out += exhibits(lines, heads, dated, kind, attachments)
     return kind, out
 
 
-def exhibits(lines, heads, dated, kind):
-    start = next((i for i, h in enumerate(heads) if re.match(head("입증방법|증거방법|증거목록|소명방법"), h)), None)
+def label(key):
+    side, number, branch = key
+    return f"{side} 제{number}호증" + (f"의 {branch}" if branch is not None else "")
+
+
+def attachment_issues(folder, listed):
+    files = Counter()
+    unknown = 0
+    for path in Path(folder).iterdir():
+        if path.name.startswith(".") or path.is_symlink() or not path.is_file():
+            continue
+        match = FILE_NUMBER.match(unicodedata.normalize("NFC", path.name))
+        if match:
+            files[match[1], int(match[2]), int(match[3]) if match[3] else None] += 1
+        else:
+            unknown += 1
+    if not listed:
+        yield LOOK, 0, "갑·을·병 호증 목록을 찾지 못해 첨부 파일 대조를 건너뛰었습니다."
+        return
+    split = {k[:2] for k in files if k[2] is not None}
+    for key, i in listed.items():
+        if key not in files and key[2] is None and key[:2] in split:
+            yield LOOK, i + 1, f"{label(key)}에 가지번호가 붙은 파일이 있습니다. 나눈 자료가 모두 있는지 확인하세요."
+        elif key not in files:
+            yield STOP, i + 1, f"{label(key)}에 맞는 첨부 파일이 없습니다. 파일명 앞의 번호와 가지번호를 확인하세요."
+    for key, count in sorted(files.items(), key=lambda item: label(item[0])):
+        if count > 1:
+            yield LOOK, 0, f"{label(key)} 파일이 {count}개입니다. 중복인지 나눈 자료인지 확인하세요."
+        if key not in listed and (*key[:2], None) not in listed:
+            yield LOOK, 0, f"첨부 파일의 {label(key)} 번호가 증거 목록에 없습니다."
+    if unknown:
+        yield LOOK, 0, f"파일명 앞에서 증거번호를 읽지 못한 파일이 {unknown}개입니다. 직접 대조하세요."
+
+
+def exhibit_keys(match):
+    numbers = [int(n) for n in match[2].split(",")]
+    branches = [int(n) for n in match[3].split(",")] if match[3] else [None]
+    for n in numbers:
+        for branch in branches if len(numbers) == 1 else [None]:
+            yield match[1], n, branch
+
+
+def exhibits(lines, heads, dated, kind, attachments=None):
+    start = next((i for i, h in enumerate(heads) if re.match(head("입증방법|증거방법|증거목록|소명방법|입증서류|소명자료|증거자료|증거서류"), h)), None)
+    if start is None and attachments is not None:
+        start = next((i for i, line in enumerate(lines) if re.match(r"^\s*\|\s*호증\s*\|", line)), None)
     if start is None:
-        return []
+        return list(attachment_issues(attachments, {})) if attachments is not None else []
     end = next((i for i in range(start + 1, len(lines)) if i in dated or re.match(head("첨부서류|첨부자료|별지"), heads[i])), len(lines))
     out, listed = [], {}
+    previous = None
     for i in range(start, end):
         # 줄 첫 번호와 "/"나 쉼표 뒤의 번호만 목록으로 본다. 설명 속 번호("갑 제1호증의 번역문")는 뺀다.
         ms = [m for k, m in enumerate(EXHIBIT.finditer(lines[i])) if k == 0 or lines[i][:m.start()].rstrip().endswith(("/", ",", ";"))]
+        cell = re.match(rf"^\s*\|\s*([갑을병])\s*({NUMBER})(?:-({NUMBER}))?\s*\|", lines[i])
         r = RANGE.search(lines[i])
-        keys = [(r[1], n, None) for n in range(int(r[2]), int(r[3]) + 1)] if r else [(m[1], int(n), m[3]) for m in ms for n in m[2].split(",")]
+        keys = [key for m in ms for key in exhibit_keys(m)]
+        if cell:
+            keys = [(cell[1], int(cell[2]), int(cell[3]) if cell[3] else None)]
+        elif r:
+            lo, hi = int(r[2]), int(r[3])
+            if not 0 <= hi - lo <= 1000:
+                out.append((LOOK, i + 1, "증거번호 범위를 직접 대조하세요."))
+            else:
+                keys = [(r[1], n, None) for n in range(lo, hi + 1)]
+        # 같은 호증의 가지번호만 들여써서 이어 적은 목록도 있다.
+        if not keys and previous and previous[2] is not None:
+            cont = re.match(rf"^\s+({NUMBER})\s+\S", lines[i])
+            if cont:
+                keys = [(*previous[:2], int(cont[1]))]
+        previous = keys[-1] if keys else None
         for key in keys:
             if key in listed:
                 out.append((STOP, i + 1, "증거 목록에 같은 번호가 두 번 있습니다. 번호를 다시 매겨 주세요."))
@@ -285,14 +354,39 @@ def exhibits(lines, heads, dated, kind):
     for a in sorted({a for a, _ in have}):
         ns = {n for b, n in have if a == b}
         gap = [n for n in range(1 if kind == "소장" else min(ns), max(ns)) if n not in ns]
+        if len(gap) > 20:
+            out.append((level, start + 1, f"{a} 호증 목록에 빠진 번호가 많습니다. 번호 범위를 확인하세요."))
+            continue
         if gap:
             out.append((level, start + 1, f"증거 목록에서 {a} 제{', '.join(map(str, gap))}호증이 빠져 있습니다. 번호를 확인해 주세요.{note}"))
-    body = "\n".join("" if start <= i < end else s for i, s in enumerate(lines))
+    cited = set()
     letters = {a for a, _ in have} | ({"갑"} if kind == "소장" else set())
-    for m in EXHIBIT.finditer(body):
-        for n in map(int, m[2].split(",")):
-            if m[1] in letters and (m[1], n) not in have:
-                out.append((level, body.count("\n", 0, m.start()) + 1, f"본문에 쓴 {m[1]} 제{n}호증이 증거 목록에 없습니다. 목록에 넣거나 번호를 고쳐 주세요.{note}"))
+    for i, line in enumerate(lines[:start]):
+        for m in EXHIBIT.finditer(line):
+            for key in exhibit_keys(m):
+                cited.add(key)
+                if key[0] not in letters:
+                    continue
+                if key[:2] not in have:
+                    out.append((level, i + 1, f"본문에 쓴 {key[0]} 제{key[1]}호증이 증거 목록에 없습니다. 목록에 넣거나 번호를 고쳐 주세요.{note}"))
+                elif key[2] is not None and key not in listed:
+                    out.append((LOOK, i + 1, f"본문의 {label(key)} 가지번호가 증거 목록과 다릅니다."))
+        for r in RANGE.finditer(line):
+            lo, hi = int(r[2]), int(r[3])
+            if 0 <= hi - lo <= 1000:
+                cited.update((r[1], n, None) for n in range(lo, hi + 1))
+                missing = [n for n in range(lo, hi + 1) if (r[1], n) not in have]
+                if missing and r[1] in letters:
+                    numbers = ", ".join(map(str, missing[:20]))
+                    suffix = " 등" if len(missing) > 20 else ""
+                    out.append((level, i + 1, f"본문 범위 중 {r[1]} 제{numbers}호증{suffix}이 증거 목록에 없습니다.{note}"))
+            else:
+                out.append((LOOK, i + 1, "본문의 증거번호 범위를 직접 대조하세요."))
+    if attachments is not None:
+        out.extend(attachment_issues(attachments, listed))
+        for key, i in listed.items():
+            if key not in cited and (kind or cited):
+                out.append((LOOK, i + 1, f"본문에 {label(key)} 인용이 보이지 않습니다. 가지번호까지 확인하세요."))
     return out
 
 
@@ -343,6 +437,7 @@ GOOD = """소  장
 
 
 def self_test():
+    claim_checks.self_test()
     today = date(2026, 12, 25)
     narrative = "1. 2026. 3. 10. 피고는 차용증에 서명하였습니다(갑 제1호증)."
     assert not DATED.match("1.2026.3.10.피고는차용증에서명")
@@ -381,6 +476,7 @@ def self_test():
     hit("돈을 빌려주었습니다", "민법 제598조에 따라 빌려주었습니다", LOOK, "law.go.kr")
     hit("돈을 빌려주었습니다", "빌려주었습니다(대법원 2000. 1. 1. 선고 99다1234 판결)", LOOK, "law.go.kr")
     hit("2026. 12. 28.\n", "", STOP, "작성일")
+    hit("(갑 제1호증)", "(갑 제1호증 내지 제5호증)", STOP, "제3, 4, 5호증")
     hit("(갑 제1호증)", "(갑 제3호증)", STOP, "갑 제3호증이 증거 목록에 없")
     hit("2. 갑 제2호증의 1", "2. 갑 제1호증", STOP, "두 번")
     hit("2. 갑 제2호증의 1", "2. 갑 제3호증", STOP, "제2호증이 빠져")
@@ -388,6 +484,35 @@ def self_test():
                       ("입 증 방 법", "입증방법"), ("원고  박하늘  (서명 또는 날인)", "서명 자리"), ("서울중앙지방법원  귀중", "낼 법원")):
         hit(old, "", STOP, word)
 
+    hit("갑 제2호증의 1, 2", "갑 제2호증의 1, 3", LOOK, "가지번호")
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        secret = "가상비공개자료"
+        for name in ("갑 제1호증", "갑2-1", ".갑3", "갑 제2호증의 2"):
+            (root / f"{name}_{secret}.pdf").touch()
+        (root / "갑4").mkdir()
+
+        def attached(draft=GOOD):
+            result = check(draft, today, attachments=root)
+            message = report(*result)
+            assert secret not in message and str(root) not in message
+            return message
+
+        assert attached() == report("소장", [])
+        combined = list(attachment_issues(root, {("갑", 1, None): 0, ("갑", 2, None): 1}))
+        assert len(combined) == 1 and combined[0][0] == LOOK and "나눈 자료" in combined[0][2]
+        table = "| 호증 | 서증명 |\n| 갑 1 | 자료 |\n| 갑 2-1 | 자료 |\n| 갑 2-2 | 자료 |"
+        assert "첨부" not in attached(table) and "건너뛰었습니다" not in attached(table)
+        assert "갑 제2호증의 2 번호가 증거 목록에 없습니다" in attached(table.replace("갑 2-2", "갑 2-3"))
+        assert "인용이 보이지" in attached(GOOD.replace("갑 제2호증의 1, 2", "갑 제2호증의 1"))
+        assert "갑 제3호증에 맞는 첨부 파일이 없습니다" in attached(GOOD.replace("갑 제1호증", "갑 제3호증"))
+        assert "건너뛰었습니다" in attached("제목만 있는 초안")
+        (root / f"갑1_{secret}.jpg").touch()
+        (root / f"을1_{secret}.jpg").touch()
+        (root / f"{secret}.jpg").touch()
+        message = attached()
+        assert "갑 제1호증 파일이 2개" in message and "을 제1호증 번호가 증거 목록에 없습니다" in message
+        assert "읽지 못한 파일이 1개" in message
     joined = GOOD.replace("확인증\n2. 갑", "확인증 / 갑")
     assert joined != GOOD and check(joined, today) == ("소장", []), check(joined, today)
     fake = "900101-" + "1234567"  # 시험용으로 지어낸 번호
@@ -504,6 +629,7 @@ def main():
     p.add_argument("--facts", metavar="메모", help="내가 적은 사실 메모(md, txt). 여기에 없는 금액과 날짜를 알립니다. "
                    "원을 안 붙인 금액, 두 자리 연도 날짜, 수수료·인지·송달료 줄, 이하·이상 같은 기준 금액, "
                    "선고일과 사건번호가 있는 줄의 날짜는 보지 않습니다")
+    p.add_argument("--attachments", metavar="증거폴더", help="폴더 바로 아래 일반 파일의 이름 앞 번호(갑 제1호증, 갑 제2호증의 1, 갑2-1 등)를 목록과 비교합니다. 숨김 파일과 링크는 제외하며 파일 내용은 읽지 않습니다.")
     p.add_argument("--self-test", action="store_true", help="이 스크립트가 제대로 도는지 봅니다")
     a = p.parse_args()
     if a.self_test:
@@ -513,10 +639,10 @@ def main():
     try:
         text = read(a.file)
         facts = read(a.facts) if a.facts else None
-    except (OSError, ValueError) as e:
-        print(f"파일을 읽지 못했습니다: {e}", file=sys.stderr)
+        kind, found = check(text, a.today, facts, a.attachments)
+    except (OSError, ValueError):
+        print("초안·메모 파일 또는 첨부 폴더를 읽지 못했습니다. 경로와 권한, 파일 형식을 확인하세요.", file=sys.stderr)
         return 2
-    kind, found = check(text, a.today, facts)
     print(report(kind, found))
     return 1 if any(lv == STOP for lv, _, _ in found) else 0
 
