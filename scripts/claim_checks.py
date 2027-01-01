@@ -64,7 +64,7 @@ def _parts(lines, begin, end, conclusion):
             return {}
         limit = matches[i + 1].start() if i + 1 < len(matches) else len(text)
         tail = text[match.end():min(limit, match.end() + 300)]
-        stop = re.search(r"지급할의무가있|지급하여야한다|지급해야한다" if conclusion else r"지급하라", tail)
+        stop = re.search(r"지급할의무가있|지급(?:하여야|해야)(?:한다|합니다)" if conclusion else r"지급하라", tail)
         if not stop or re.search(MONEY + r"|피고|그중|나머지", tail[:stop.start()]):
             return {}
         while offset + len(lines[row]) <= match.start():
@@ -188,6 +188,11 @@ def self_test():
     multi = ["청구취지", first + " 지급하라.", second + " 지급하라.", "청구원인",
              second + " 지급할 의무가 있습니다.", first + " 지급할 의무가 있습니다."]
     assert not check(multi)
+    for ending in ("지급해야 합니다", "지급하여야 합니다", "지급해야 한다", "지급하여야 한다"):
+        variant = [line.replace("지급할 의무가 있습니다", ending) for line in multi]
+        assert not check(variant)
+        variant[4] = variant[4].replace("200원", "300원")
+        assert check(variant)[0][0] == 5
     reversed_dates = [line.replace("4. 1.", "2. 1.") for line in multi]
     assert check(reversed_dates)[0][0] == 2
     assert check([*multi[:4], multi[4].replace("200원", "300원"), multi[5]])[0][0] == 5
