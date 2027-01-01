@@ -5,6 +5,7 @@ law.go.kr 은 없는 조문 주소에도 HTTP 200 을 준다. 그래서 링크�
 
 1. 현행 조문이 있는가. 시행 예정 조문은 링크 앞 YYYY-MM-DD부터와 시행일이 맞는가 (없으면 MISSING)
 2. 링크가 있는 줄에 적힌 수치(3개월, 20년, 5천만원 등)가 그 조문 본문에 나오는가
+   여러 법령 링크가 있으면 단독 괄호 인용 바로 앞의 기간만 대조한다. 준용 조문과 계산값은 제외한다.
    (안 나오면 CHECK: 사람이 읽어 볼 줄. 다른 조문의 수치를 같이 적은 줄도 걸린다.
    원문과 대조해 verified_numbers.txt 에 적은 것은 다시 알리지 않는다)
 
@@ -135,6 +136,17 @@ def has(n, art):
     return re.search(r"(?<!\d)(?<!\d만)" + re.escape(norm(n)), norm(art)) is not None
 
 
+def citation_numbers(line, link, art, multiple):
+    if not multiple:
+        return NUM.findall(re.sub(r"\[[^\]]*\]\([^)]*\)", "", line))
+    # 금액은 감면율 등으로 계산되는 경우가 많고, 준용 조문에는 기간이 직접 나오지 않는다.
+    if "준용" in art or "계산값" in line or not line.startswith("))", link.end()):
+        return []
+    before = line[:link.start()].replace("**", "")
+    match = re.search(r"(?<![\d,.-])(\d+\s?(?:년|개월|주|일))(?:입니다)?\s*\(\[[^\]]+\]\($", before)
+    return [match.group(1)] if match else []
+
+
 # 모든 마크다운 링크. 판례로 볼지는 check_precedents 에서 고른다.
 PREC = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
 PREC_URL = re.compile(r"law\.go\.kr/(?:LSW/(?:prec|detc)InfoP\.do|판례/)")  # detc = 헌법재판소 결정
@@ -257,7 +269,8 @@ def main(args):
             prec_ok += g
             missing += b
             previous = 0
-            for link in LINK.finditer(line):
+            links = list(LINK.finditer(line))
+            for link in links:
                 name, jo = link.groups()
                 before = line[previous:link.start()]
                 previous = link.end()
@@ -281,13 +294,11 @@ def main(args):
                     scheduled += 1
                 else:
                     ok += 1
-                # 링크가 하나뿐인 줄만 수치를 대조한다. 여러 조문을 섞은 줄은 오탐이 많다.
-                if len(LINK.findall(line)) == 1:
-                    plain = re.sub(r"\[[^\]]*\]\([^)]*\)", "", line)
-                    bad = [n for n in NUM.findall(plain) if not has(n, art)]
-                    if bad and (doc, f"{name} {jo}", frozenset(map(norm, bad))) not in done:
-                        print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
-                        check += 1
+                numbers = citation_numbers(line, link, art, len(links) > 1)
+                bad = [n for n in numbers if not has(n, art)]
+                if bad and (doc, f"{name} {jo}", frozenset(map(norm, bad))) not in done:
+                    print(f"CHECK   {where} {name} {jo} 본문에 없는 수치: {', '.join(bad)}")
+                    check += 1
     print(f"\n조문 확인 {ok}건, 시행 예정 {scheduled}건, 판례 확인 {prec_ok}건, 없음 {missing}건, 수치 재확인 {check}건")
     return 2 if skipped else 1 if missing else 0
 

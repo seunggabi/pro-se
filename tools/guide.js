@@ -114,7 +114,20 @@ function dateInput(id) {
   return new Date(text + "T00:00:00Z");
 }
 function period() {
-  const last = dateInput("start");
+  const start = dateInput("start");
+  const last = new Date(start);
+  const closed = new Set();
+  if (value("closed")) {
+    for (const part of value("closed").split(",")) {
+      const day = part.trim();
+      const ms = Date.parse(day + "T00:00:00Z");
+      if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(day) || day.startsWith("0000") ||
+          !Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== day) {
+        throw Error("휴무일은 실제 날짜를 YYYY-MM-DD 형식으로 쉼표로 구분하세요.");
+      }
+      closed.add(ms);
+    }
+  }
   const n = Number(positive("count"));
   if (value("unit") === "개월") {
     // 기준일 다음 날과 대응하는 날이 없으면 해당 월 말일까지 센다.
@@ -127,9 +140,15 @@ function period() {
   }
   if (last.getUTCFullYear() > 9999) throw Error("기간이 너무 깁니다.");
   const prep = new Date(last);
-  while ([0, 6].includes(prep.getUTCDay())) prep.setUTCDate(prep.getUTCDate() - 1);
+  const fixed = new Set(["01-01", "03-01", "05-01", "05-05", "06-06", "07-17", "08-15", "10-03", "10-09", "12-25"]);
+  while ([0, 6].includes(prep.getUTCDay()) || closed.has(prep.getTime()) ||
+         (prep.getUTCFullYear() >= 2026 && fixed.has(prep.toISOString().slice(5, 10)))) {
+    prep.setUTCDate(prep.getUTCDate() - 1);
+  }
   const format = d => d.toISOString().slice(0, 10) + " (" + "일월화수목금토"[d.getUTCDay()] + ")";
-  return "계산상 마지막 날  " + format(last) + "\n주말을 피한 준비일  " + format(prep);
+  if (prep <= start) return "계산상 마지막 날  " + format(last) +
+    "\n기준일 이후 준비할 평일이 없습니다. 즉시 담당 기관에 문의하세요.";
+  return "계산상 마지막 날  " + format(last) + "\n준비일 (법정 기한 아님)  " + format(prep);
 }
 
 const won = amount => amount.toLocaleString("ko-KR") + "원";

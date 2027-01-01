@@ -49,9 +49,16 @@ FEE = re.compile(r"송달료|수수료|(?<![가-힣])인지(?![하한할했해])
 CASE = re.compile(r"선고|(?<!\d)(?:(?:19|20)\d\d|[5-9]\d)(?![년월일만시분]|[동층호]\d)[가-힣]{1,4}\d+")
 TOTAL = re.compile(r"(?:총)?(?:합계|총계|총액|계)(?:\(.*\))?")
 
+# [이름](서명)도 마크다운 링크처럼 보이므로 URL·문서 경로일 때만 건너뛴다.
+DOC_LINK = re.compile(r"\[[^\[\]]*\]\((?:https?://|#|\.{0,2}/|[^()\s]+\.(?:md|html?|pdf)\b)[^)]*\)")
+REFERENCE = re.compile(
+    r"\[\s*(?:[갑을병]\s*제?\s*\d+\s*호증(?:\s*의\s*\d+)?|증거\s*\d+"
+    r"|[가-힣]+(?:법|법률|령|규칙|규정)\s*제\s*\d+\s*조(?:의\d+)?(?:\s*제\s*\d+\s*[항호])*)\s*\]"
+)
+
 # (단계, 찾을 모양, 안내). 한 줄씩 본다. 인용문 속 말은 빼고 보는 것은 QUIET 에 둔다.
 SIMPLE = [
-    (STOP, r"[○〇◯]{2,}|_{2,}|\[(?!별지|도로명주소)|[갑을]\s*제\s*호증", "아직 채우지 않은 자리가 있습니다. 채우거나 필요 없으면 지워 주세요."),
+    (STOP, r"[○〇◯]{2,}|_{2,}|\[(?!별지|도로명주소\]\s*\S)|[갑을병]\s*제\s*호증", "아직 채우지 않은 자리가 있습니다. 채우거나 필요 없으면 지워 주세요."),
     (STOP, r"확인 ?필요", "\"확인 필요\"라고 적힌 곳이 남아 있습니다. 확인한 뒤 고쳐 주세요."),
     (STOP, r"김갑동|이을순|김병순|010-0000-0000", "예시 이름이나 전화번호와 같습니다. 실제 당사자 정보와 일치하는지 확인하세요."),
     (LOOK, r"(?:법|법률|령|규칙|규정)[」』]?\s*제\s*\d+\s*조|(?:선고|자|대법원|헌법재판소)\s*\d{2,4}[가-힣]{1,3}\d+",
@@ -211,7 +218,7 @@ def check(text, today, facts=None):
 
     for i, s in enumerate(lines):
         before = " ".join(lines[max(0, i - 1):i]).rstrip() + " "
-        no_link = re.sub(r"\[[^\]]*\]\([^)]*\)", "", s)
+        no_link = REFERENCE.sub(lambda m: m[0][1:-1], DOC_LINK.sub(" ", s))
         out += [(lv, i + 1, msg) for lv, pat, msg in SIMPLE if re.search(pat, no_link)]
         out += [(lv, i + 1, msg) for lv, pat, msg in QUIET if re.search(pat, unquoted[i])]
         if memo and i not in dated:
@@ -352,6 +359,16 @@ def self_test():
 
     for new in ("○○시", "[주소]", "____"):
         hit("서울 어느 길 1", new, STOP, "채우지 않은")
+    hit("박하늘  (서명 또는 날인)", "[이름](서명)", STOP, "채우지 않은")
+    hit("삼백만원(3,000,000원)", "[금액](원)", STOP, "채우지 않은")
+    hit("서울 어느 길 1", "[도로명주소]", STOP, "채우지 않은")
+    hit("서울 어느 길 1", "[갑 제1호증] [번호]", STOP, "채우지 않은")
+    hit("서울 어느 길 1", "병 제 호증", STOP, "채우지 않은")
+    for ref in ("[도로명주소] 서울 어느 길 1", "[갑 제1호증] [증거 1]", "[별지 1]",
+                "[주소](#설명)", "[안내](../docs/안내.md)", "[법령](https://www.law.go.kr/)"):
+        assert not check(GOOD.replace("서울 어느 길 1", ref), today)[1], ref
+    cited = check(GOOD.replace("서울 어느 길 1", "[민법 제1조]"), today)[1]
+    assert len(cited) == 1 and cited[0][0] == LOOK and "조문" in cited[0][2], cited
     for name in ("김갑동", "이을순", "김병순"):
         hit("최바다", name, STOP, "예시 이름")
     hit("서울 어느 길 1", "확인 필요", STOP, "확인 필요")

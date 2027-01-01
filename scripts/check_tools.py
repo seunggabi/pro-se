@@ -95,6 +95,25 @@ def run(pw, address):
         p.fill("#count", str(n))
         p.select_option("#unit", u)
         assert str(calc.deadline(datetime.date.fromisoformat(d), str(n) + u)) in go()
+    for start, n, unit, closed, last, prep in CASES["period"]:
+        p.fill("#start", start)
+        p.fill("#count", str(n))
+        p.select_option("#unit", unit)
+        p.fill("#closed", closed)
+        result = go().splitlines()
+        assert last in result[0] and (prep or "평일이 없습니다") in result[1], result
+    p.select_option("#unit", "일")
+    p.fill("#start", "2026-12-28")
+    p.fill("#count", "7")
+    p.fill("#closed", "2027-01-01, 2027-01-04")
+    result = go()
+    assert "2027-01-04" in result and "2026-12-31" in result
+    p.fill("#closed", "2027-02-29")
+    assert not p.inner_text("#result") and "실제 날짜" in go()
+    p.fill("#closed", "")
+    p.fill("#start", "2027-01-01")
+    p.fill("#count", "2")
+    assert "평일이 없습니다" in go()
     tab("draft")
     for token in ("[이름]", "[날짜]", "[금액]", "예납 송달료 [ 금액 ]원", "[번호]", "[주소]", "[법원 이름]"):
         draft = "[민법 제1조] [증거 1] [갑 제1호증]\n" + token
