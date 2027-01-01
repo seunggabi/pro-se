@@ -140,6 +140,9 @@ def run(pw, address):
     assert "3행" not in out and all(str(i) + "행" in out for i in [1, 2, 4, 5, 6]), out
     p.click("#mask")
     assert p.input_value("#text").count("[가림]") == 3
+    p.fill("#text", "900101 – 1234567\n900101  -  1234567\n900101\n1234567")
+    p.click("#mask")
+    assert p.input_value("#text") == "[가림]\n[가림]\n900101\n1234567"
     p.click("#clear")
     assert not p.input_value("#text")
     p.fill("#text", "x" * 100001)
