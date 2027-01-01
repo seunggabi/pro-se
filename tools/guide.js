@@ -88,7 +88,8 @@ showRoute();
 function configure() {
   const mode = value("mode");
   byId("amountBox").hidden = mode === "period";
-  byId("dates").hidden = mode === "stamp";
+  byId("dates").hidden = mode === "stamp" || mode === "cost";
+  byId("costBox").hidden = mode !== "cost";
   byId("startLabel").textContent = mode === "period" ? "기준일" : "시작일";
   byId("interestBox").hidden = mode !== "interest";
   byId("periodBox").hidden = mode !== "period";
@@ -113,6 +114,34 @@ function dateInput(id) {
   if (!/^\d{4}-\d\d-\d\d$/.test(text)) throw Error("날짜를 확인하세요.");
   return new Date(text + "T00:00:00Z");
 }
+const extraDays = new Set([
+  "2026-02-16",
+  "2026-02-17",
+  "2026-02-18",
+  "2026-03-02",
+  "2026-05-24",
+  "2026-05-25",
+  "2026-06-03",
+  "2026-08-17",
+  "2026-09-24",
+  "2026-09-25",
+  "2026-09-26",
+  "2026-10-05",
+  "2027-02-06",
+  "2027-02-07",
+  "2027-02-08",
+  "2027-02-09",
+  "2027-05-03",
+  "2027-05-13",
+  "2027-07-19",
+  "2027-08-16",
+  "2027-09-14",
+  "2027-09-15",
+  "2027-09-16",
+  "2027-10-04",
+  "2027-10-11",
+  "2027-12-27"
+]);
 function period() {
   const start = dateInput("start");
   const last = new Date(start);
@@ -142,6 +171,7 @@ function period() {
   const prep = new Date(last);
   const fixed = new Set(["01-01", "03-01", "05-01", "05-05", "06-06", "07-17", "08-15", "10-03", "10-09", "12-25"]);
   while ([0, 6].includes(prep.getUTCDay()) || closed.has(prep.getTime()) ||
+         extraDays.has(prep.toISOString().slice(0, 10)) ||
          (prep.getUTCFullYear() >= 2026 && fixed.has(prep.toISOString().slice(5, 10)))) {
     prep.setUTCDate(prep.getUTCDate() - 1);
   }
@@ -152,7 +182,7 @@ function period() {
 }
 
 const won = amount => amount.toLocaleString("ko-KR") + "원";
-function stamps(v) {
+function stampRows(v) {
   // 배수를 먼저 적용하고 끝수를 버리도록 1만 배 단위에서 계산한다.
   const raw = v < 10000000n ? v * 50n :
     v < 100000000n ? v * 45n + 50000000n :
@@ -160,12 +190,36 @@ function stamps(v) {
   return [["소장", raw], ["지급명령", raw / 10n], ["항소장", raw * 3n / 2n], ["상고장", raw * 2n]]
     .map(([name, amount]) => {
       const paper = amount < 10000000n ? 1000n : amount / 1000000n * 100n;
-      return name + " · 종이 " + won(paper) + " / 전자 " + won(paper * 9n / 1000n * 100n);
+      return [name, paper, paper * 9n / 1000n * 100n];
+    });
+}
+function stamps(v) {
+  return stampRows(v).map(([name, paper, electronic]) =>
+    name + " · 종이 " + won(paper) + " / 전자 " + won(electronic)).join("\n");
+}
+function filingCost(amount) {
+  const kind = value("kind");
+  const rates = value("court") === "지법" ? {소액:10, 일반:15, 지급명령:6, 항소:12} : {소액:3, 지급명령:1};
+  const rounds = rates[kind];
+  if (!rounds) throw Error("시·군법원은 소액과 지급명령만 지원합니다.");
+  if (!/^\d{1,4}$/.test(value("people")) || Number(value("people")) < 2) {
+    throw Error("전체 당사자 수는 2~9999명으로 입력하세요.");
+  }
+  if (kind === "소액" && amount > 30000000n) throw Error("소액사건의 소가가 3천만원을 넘습니다. 사건 유형을 확인하세요.");
+  const label = {지급명령:"지급명령", 항소:"항소장"}[kind] || "소장";
+  const fees = stampRows(amount).find(row => row[0] === label);
+  return ["종이", "전자"].map((mode, i) => {
+      const count = Number(value("people")) - (i && rounds > 6 ? 1 : 0);
+      const service = BigInt(count * rounds * 5640);
+      const fee = fees[i + 1];
+      return mode + " · 인지 " + won(fee) + " + 송달료 " + won(service) +
+        " (" + count + "명 × " + rounds + "회 × 5,640원) = " + won(fee + service);
     }).join("\n");
 }
 function calculate() {
   if (value("mode") === "period") return period();
   const amount = positive("amount");
+  if (value("mode") === "cost") return filingCost(amount);
   if (value("mode") === "stamp") return stamps(amount);
   const days = (dateInput("end") - dateInput("start")) / 86400000 + 1;
   if (days < 1) throw Error("끝 날은 시작일보다 빠를 수 없습니다.");

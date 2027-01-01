@@ -44,8 +44,18 @@
 <h2>계산하기</h2>
 <form id="calculator" novalidate autocomplete="off">
 <label for="mode">계산할 항목</label>
-<select id="mode"><option value="interest">이자</option><option value="stamp">인지액</option><option value="period">기간</option></select>
+<select id="mode"><option value="interest">이자</option><option value="stamp">인지액</option><option value="cost">인지액 + 송달료</option><option value="period">기간</option></select>
 <div id="amountBox"><label for="amount">금액 (원)</label><input id="amount" inputmode="numeric" placeholder="예) 1000000"></div>
+<div id="costBox" hidden>
+<label for="court">제출 법원</label>
+<select id="court"><option value="지법">지방법원·지원</option><option value="시군">시·군법원</option></select>
+<label for="kind">사건 유형</label>
+<select id="kind"><option>소액</option><option>일반</option><option>지급명령</option><option>항소</option></select>
+<label for="people">전체 당사자 수 (본인 포함)</label>
+<input id="people" inputmode="numeric" value="2" maxlength="4">
+<p>금액은 소가, 항소는 불복하는 금액입니다. 시·군법원은 소액과 지급명령만 지원합니다. 전자는 본인 1명 동의 기준입니다.</p>
+<p>2026년 7월 기준 1회 5,640원입니다. 실제 금액은 법원 납부 화면에서 확인하세요. <a href="../docs/civil/01-민사-절차.html#11-2-송달료">산정 근거</a></p>
+</div>
 <div id="dates"><label for="start" id="startLabel">시작일</label><input type="date" id="start"></div>
 <div id="interestBox"><label for="end">끝 날</label><input type="date" id="end">
 <label for="rate">연 이율 (%)</label><input inputmode="decimal" id="rate" placeholder="예) 4.1">
@@ -53,9 +63,9 @@
 <div id="periodBox" hidden><label for="count">기간</label><div class="pair"><input id="count" inputmode="numeric" placeholder="예) 14"><select aria-label="기간 단위" id="unit"><option>일</option><option>주</option><option>개월</option></select></div>
 <label for="closed">준비일에서 제외할 휴무일 (선택)</label>
 <input id="closed" maxlength="4096" aria-describedby="closedHelp" placeholder="예) 2027-01-01, 2027-01-04">
-<p id="closedHelp">2026년부터 양력 고정 공휴일 10개를 반영합니다. 음력·대체·임시공휴일과 선거일 등은 직접 입력하세요. 날짜는 YYYY-MM-DD 형식으로 쉼표로 구분하세요.</p>
-<details><summary>자동 반영하는 공휴일 10개</summary>
-<p>1월 1일, 삼일절, 노동절, 어린이날, 현충일, 제헌절, 광복절, 개천절, 한글날, 성탄절입니다. 대체공휴일은 별도로 입력하세요.</p></details>
+<p id="closedHelp">2026년부터 양력 고정 공휴일 10개를 반영합니다. 2026·2027년은 설·추석·부처님오신날·대체공휴일과 2026년 지방선거일도 반영합니다. 추가 임시공휴일과 기관 휴무일은 직접 입력하세요. 날짜는 YYYY-MM-DD 형식으로 쉼표로 구분하세요.</p>
+<details><summary>자동 반영하는 양력 고정 공휴일 10개</summary>
+<p>1월 1일, 삼일절, 노동절, 어린이날, 현충일, 제헌절, 광복절, 개천절, 한글날, 성탄절입니다.</p></details>
 <p>기준일 다음 날부터 셉니다. 준비일은 주말과 위 휴무일을 피해 앞당긴 날짜입니다. <strong>실제 제출 기한은 담당 기관에 확인하세요.</strong></p></div>
 <p id="stampNote" hidden>송달료는 제외합니다. 실제 납부 화면에서 금액을 확인하세요.</p>
 <button>계산하기</button>
