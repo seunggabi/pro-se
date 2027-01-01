@@ -102,6 +102,26 @@ def run(pw, address):
         p.click("#check")
         assert p.inner_text("#findings") == "2행 · 서식에 남은 입력 항목 확인"
         assert p.input_value("#text") == draft
+    labels = ["성명", "통수", "첨부할 자료명", "사건번호", "연도", "월", "일", "법원  이름", "자료 이름"]
+    options = ["인정 / 부인 / 모름", "유/무", "원고 /피고", "있음/ 없음", "취소 / ○일 정지"]
+    citations = "[별지] [별지 1] [민법 제1조 / 제2조] [갑 제1호증 / 을 제1호증] [인정] [1] [V]"
+    draft = "\n".join([citations] + [f"[{label}]" for label in labels + options])
+    p.fill("#text", draft)
+    p.click("#check")
+    messages = ["서식에 남은 입력 항목 확인"] * len(labels) + ["여러 보기 중 해당하는 내용만 남기세요"] * len(options)
+    assert p.inner_text("#findings").splitlines() == [f"{i}행 · {msg}" for i, msg in enumerate(messages, 2)]
+    assert p.input_value("#text") == draft and not net
+    suffix = "[성명][성명][유/무][알면]"
+    draft = "[" * (100000 - len(suffix)) + suffix
+    p.fill("#text", draft)
+    p.click("#check")
+    assert p.inner_text("#findings") == (
+        "1행 · 서식에 남은 입력 항목 확인, 여러 보기 중 해당하는 내용만 남기세요, 선택 입력 항목 확인"
+    )
+    assert p.input_value("#text") == draft and not net
+    p.fill("#text", "[기각된 경우만] [항고한 경우만] [기관명과 항고 사건번호]")
+    p.click("#check")
+    assert p.inner_text("#findings") == "1행 · 서식에 남은 입력 항목 확인, 선택 입력 항목 확인"
     draft = "피고 [ 알면 ]\n신청인 김갑동 (서명)\n이을순에 대한 신청\n김병순 [주소]\n[별지 1]"
     p.fill("#text", draft)
     p.click("#check")
@@ -120,6 +140,9 @@ def run(pw, address):
     assert "3행" not in out and all(str(i) + "행" in out for i in [1, 2, 4, 5, 6]), out
     p.click("#mask")
     assert p.input_value("#text").count("[가림]") == 3
+    p.fill("#text", "900101 – 1234567\n900101  -  1234567\n900101\n1234567")
+    p.click("#mask")
+    assert p.input_value("#text") == "[가림]\n[가림]\n900101\n1234567"
     p.click("#clear")
     assert not p.input_value("#text")
     p.fill("#text", "x" * 100001)

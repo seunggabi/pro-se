@@ -165,12 +165,35 @@ byId("calculator").onsubmit = event => {
 
 const text = byId("text");
 const findings = byId("findings");
-const privateInfo = /(?<!\d)(?:\d{6}[- ]?[1-8]\d{6}|01[016789][- .]?\d{3,4}[- .]?\d{4}|0(?:2|[3-6]\d)[- .]?\d{3,4}[- .]?\d{4})(?!\d)|(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+const privateInfo = /(?<!\d)(?:\d{6}[ \t]*(?:[-–][ \t]*)?[1-8]\d{6}|01[016789][- .]?\d{3,4}[- .]?\d{4}|0(?:2|[3-6]\d)[- .]?\d{3,4}[- .]?\d{4})(?!\d)|(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g;
+// 법령·증거 인용에도 대괄호가 쓰이므로 서식에서 쓰는 문구 전체만 대조합니다.
+const draftFields = new Set([
+  "이름", "성명", "주민등록번호", "생년월일", "자녀 이름", "회사 이름", "학생 이름", "채권자 이름",
+  "주소", "본점 주소", "송달받을 주소", "도로명주소", "번호", "전화번호", "팩스번호", "전자우편",
+  "날짜", "연도", "월", "일", "연도. 월. 일.", "연도. 월.", "날짜, 시각", "시각", "시작일", "종료일",
+  "계약일", "선고일", "기간", "장소", "법원 이름", "법원", "재판부", "사건번호", "사건명", "죄명",
+  "기관명과 항고 사건번호", "기각 통지 없이 신청하면: 예외 사유와 그 사유가 생긴 날",
+  "금액", "은행", "계좌번호", "상대방 수", "상대방 수 + 1", "자료 이름", "첨부할 자료명", "통수",
+]);
+const draftChoices = new Set([
+  "유/무", "있음/없음", "해당 사항 있음/없음", "인정/부인/모름", "취소/○일 정지",
+  "원고/피고", "피고/원고", "고소인/고발인", "신청인/계약자/피보험자", "학생과 같음/다르면 각각",
+  "판결/지급명령", "독촉장/소장", "불승인/부지급", "사고/진단", "소득 활동/가사와 육아",
+  "문자/내용증명", "전화/문자/메일/서면", "고단/고정/고약", "경찰서/공소청/법원 재판부",
+]);
 function inspect(line) {
   const issues = [];
   if (/\[\s*\]|_{2,}|○{2,}|\[가림\]/.test(line)) issues.push("빈칸 또는 가림 표시");
-  if (/\[\s*(?:이름|날짜|금액|번호|주소|법원\s+이름)\s*\]/.test(line)) issues.push("서식에 남은 입력 항목 확인");
-  if (/\[\s*알면\s*\]/.test(line)) issues.push("선택 입력 항목 확인");
+  let field = false, choice = false, optional = false;
+  for (const [, raw] of line.matchAll(/\[([^\[\]]+)\]/g)) {
+    const label = raw.trim().replace(/\s+/g, " ");
+    if (draftFields.has(label)) field = true;
+    if (draftChoices.has(label.replace(/ ?\/ ?/g, "/"))) choice = true;
+    if (["알면", "항고한 경우만", "기각된 경우만"].includes(label)) optional = true;
+  }
+  if (field) issues.push("서식에 남은 입력 항목 확인");
+  if (choice) issues.push("여러 보기 중 해당하는 내용만 남기세요");
+  if (optional) issues.push("선택 입력 항목 확인");
   if (/김갑동|이을순|김병순/.test(line)) issues.push("서식 예시와 같은 이름 확인");
   if (line.search(privateInfo) !== -1) issues.push("개인정보 형식");
   for (const [, y, m, d] of line.matchAll(/(?<!\d)(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})(?!\d)/g)) {

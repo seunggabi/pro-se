@@ -7,8 +7,8 @@
 
 모양은 민사소송규칙 제4조를 따른다: A4, 여백 위 45·좌우 20·아래 30mm, 12포인트, 1.5줄.
 hwpx 는 이음오피스(https://github.com/pblsketch/ieumoffice)가 바꾼다. 내 컴퓨터 안에서만 돌고 밖으로 보내지 않는다.
-이음오피스에 md 를 바로 넣으면 줄 맨 앞의 "2026."을 목록 번호로 읽어 연도가 사라진다(0.14.5 에서 확인).
-그래서 docx 를 여기서 만들어 넘기고, 나온 파일을 다시 읽어 견준다.
+줄 첫머리의 날짜와 번호가 목록 기호로 해석되지 않도록 docx를 먼저 만들어 넘긴다.
+원문과 변환본의 내용은 출력하지 않고 공백을 제외한 글자 위치로 차이를 알린다.
 글자가 하나라도 다르면 "확인필요-" 이름으로 남기고 종료 코드 1.
 표준 라이브러리만 쓴다. 이음오피스 명령의 위치가 다르면 환경 변수 IEUMOFFICE 에 적는다.
 """
@@ -29,7 +29,7 @@ FULL = 56        # 글자 폭이 이보다 긴 줄은 자리가 모자라 줄을
 SPACE = 120      # 12포인트 글자에서 빈칸 하나의 너비(twip)
 MARK = re.compile(r"(?:\d{1,2}(?:-\d+)?[.)]|\(\d{1,2}\)|[가-하][.)]|[①-⑳]|[-·※○□•])\s+")
 # 이렇게 시작하는 줄은 앞줄과 잇지 않는다. 날짜는 "2026. 3. 31.로"처럼 글이 이어지면 잇는다.
-START = re.compile(r"\[|<|갑 제|을 제|라는 |[^\s:]{1,10}:|\d{4}\. ?\d{1,2}\. ?\d{1,2}\.(?:\s|$)|" + MARK.pattern)
+START = re.compile(r"\||\[|<|갑 제|을 제|라는 |[^\s:]{1,10}:|\d{4}\. ?\d{1,2}\. ?\d{1,2}\.(?:\s|$)|" + MARK.pattern)
 FENCE = re.compile(r"^[ \t]*```(?:text|txt|md|markdown)?[ \t]*$", re.M)
 # 가운데 줄 가운데 소제목이 아닌 것: 날짜, 빈칸, 서명, 법원 이름
 NOT_HEAD = re.compile(r"[\d○\[\](]|\S\s{3,}\S\S|귀중|귀하|^(?:위 )?(?:원고|피고|고소인|피고소인|신청인|채권자|채무자|청구인|피의자|피고인|진정인|작성자)\s")
@@ -203,14 +203,13 @@ def read_back(path):
                 for n in names for p in walk(ET.fromstring(z.read(n)), "p")]
 
 
-def differences(before, after, private=False):
-    """빈칸과 줄바꿈만 빼고 처음부터 끝까지 한 글자씩 견준다. private 이면 파일 쪽 글을 보이지 않는다."""
+def differences(before, after):
+    """빈칸과 줄바꿈만 빼고 처음부터 끝까지 한 글자씩 견준다."""
     a, b = (re.sub(r"\s+", "", "".join(x)) for x in (before, after))
     if a == b:
         return ""
     i = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-    found = "" if private else f" / 파일 '{b[max(0, i - 15):i + 25]}'"
-    return f"  처음 달라진 곳: 원문 '{a[max(0, i - 15):i + 25]}'{found} (글자 수 {len(a)} / {len(b)})"
+    return f"  공백 제외 {i + 1}번째 글자부터 다릅니다. 원문 {len(a)}자, 파일 {len(b)}자입니다."
 
 
 def disguised(path):
@@ -245,7 +244,7 @@ def check(original, path):
     if not path.lower().endswith((".docx", ".hwpx")):
         sys.exit("docx 와 hwpx 파일만 대조합니다. hwp 는 한글에서 hwpx 로 저장해 주세요.")
     try:
-        diff, odd = differences(original, read_back(path), private=True), disguised(path)
+        diff, odd = differences(original, read_back(path)), disguised(path)
     except (OSError, KeyError, zipfile.BadZipFile, ET.ParseError):
         sys.exit(f"파일을 열지 못했습니다: {path}")
     if diff:
@@ -260,15 +259,19 @@ def check(original, path):
 def convert(tool, src, dst):
     try:
         r = subprocess.run([tool, "convert", src, "--to", "hwpx", "--out", dst],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
     except (OSError, subprocess.TimeoutExpired) as e:
         return f"이음오피스를 실행하지 못했습니다({type(e).__name__})."
-    if r.returncode or not os.path.exists(dst):
-        return f"이음오피스가 실패했습니다: {(r.stderr or r.stdout).strip()[-500:]}"
+    if r.returncode:
+        return f"이음오피스 변환 실패(종료 코드 {r.returncode})."
+    if not os.path.isfile(dst):
+        return "이음오피스에서 HWPX 파일을 만들지 못했습니다."
     return ""
 
 
 def self_test():
+    rows = ["   | 속인 행위 | 2026. 3. 1. 물건을 보내겠다고 거짓말함 | 증거 1 3쪽 |", "   | 다음 행 | 증거 2 |"]
+    assert len(paragraphs(rows)) == 2
     text = ("```\n" + " " * 28 + "소  장\n\n원고  김갑동\n\n" + " " * 26 + "청 구 원 인\n\n"
             "1. 원고는 피고에게 20,000,000원을 이자 연 6%, 갚기로 한 날을 정하여 변제기\n   2026. 3. 31.로 정하여 <빌려주고> & 받았습니다.\n"
             "2. 증거는 [번호]입니다.\n\n" + " " * 30 + "○○지방법원  귀중\n```\n")
@@ -288,7 +291,11 @@ def self_test():
     long = "2. 소송비용 중 3분의 2는 원고가, 나머지는 피고가 각각 부담하는 것으로 한다."
     assert len(paragraphs([long, "라는 판결을 구합니다."])) == 2, "맺음말이 앞줄에 붙음"
     assert split_blanks("가 [나 [다] 라] 마")[0] == [("가 ", False), ("[나 [다] 라]", True), (" 마", False)]
-    assert "900101" not in differences(["번호[번호]"], ["번호900101"], private=True), "채운 정보를 보임"
+    message = differences(["가 나\n다원본"], ["가나다수정본"])
+    assert "4번째" in message and "원본" not in message and "수정본" not in message
+    assert "3번째" in differences(["가나"], ["가나다"])
+    assert "3번째" in differences(["가나다"], ["가나"])
+    assert not differences(["가 나"], ["가\n나"])
     print("자체 점검을 통과했습니다.")
     return 0
 
@@ -326,7 +333,7 @@ def main():
     stem = re.sub(r"\.(md|markdown|txt)$", "", os.path.abspath(a.file), flags=re.I)
     targets = [f"{stem}.{ext}" for ext in dict.fromkeys(a.to or ["docx", "hwpx"])]
     names = targets + [os.path.join(os.path.dirname(t), "확인필요-" + os.path.basename(t)) for t in targets]
-    exist = [t for t in names if os.path.exists(t)]
+    exist = [t for t in names if os.path.lexists(t)]
     if exist:
         sys.exit("이미 있는 파일은 덮어쓰지 않습니다. 옮기거나 이름을 바꿔 주세요: " + ", ".join(exist))
     tool = os.environ.get("IEUMOFFICE") or shutil.which("ieumoffice")
@@ -343,14 +350,30 @@ def main():
                     failed = True
                     continue
                 made = hwpx
-            diff = differences(original, read_back(made))
+            try:
+                diff = differences(original, read_back(made))
+            except (OSError, KeyError, zipfile.BadZipFile, ET.ParseError):
+                print("변환본을 읽지 못해 저장하지 않았습니다. 원본을 보관하고 다시 변환하세요.")
+                failed = True
+                continue
             if diff:
                 failed = True
                 target = os.path.join(os.path.dirname(target), "확인필요-" + os.path.basename(target))
+            try:
+                with open(made, "rb") as src, open(target, "xb") as dest:
+                    shutil.copyfileobj(src, dest)
+            except FileExistsError:
+                print("변환 중 같은 이름의 파일이 생겼습니다. 덮어쓰지 않았습니다.")
+                failed = True
+                continue
+            except OSError:
+                print("저장하지 못했습니다. 일부만 저장된 파일은 제출하지 마세요.")
+                failed = True
+                continue
+            if diff:
                 print(f"글자가 다릅니다. 내지 마세요: {target}\n{diff}")
             else:
                 print(f"글자 대조 통과: {target}")
-            shutil.copyfile(made, target)
     print("파일을 열어 쪽 나눔, 서명 자리, 별지를 직접 확인하세요.")
     return 1 if failed else 0
 
