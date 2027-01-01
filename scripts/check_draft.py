@@ -292,13 +292,16 @@ def attachment_issues(folder, listed):
     if not listed:
         yield LOOK, 0, "갑·을·병 호증 목록을 찾지 못해 첨부 파일 대조를 건너뛰었습니다."
         return
+    split = {k[:2] for k in files if k[2] is not None}
     for key, i in listed.items():
-        if key not in files:
+        if key not in files and key[2] is None and key[:2] in split:
+            yield LOOK, i + 1, f"{label(key)}에 가지번호가 붙은 파일이 있습니다. 나눈 자료가 모두 있는지 확인하세요."
+        elif key not in files:
             yield STOP, i + 1, f"{label(key)}에 맞는 첨부 파일이 없습니다. 파일명 앞의 번호와 가지번호를 확인하세요."
     for key, count in sorted(files.items(), key=lambda item: label(item[0])):
         if count > 1:
             yield LOOK, 0, f"{label(key)} 파일이 {count}개입니다. 중복인지 나눈 자료인지 확인하세요."
-        if key not in listed:
+        if key not in listed and (*key[:2], None) not in listed:
             yield LOOK, 0, f"첨부 파일의 {label(key)} 번호가 증거 목록에 없습니다."
     if unknown:
         yield LOOK, 0, f"파일명 앞에서 증거번호를 읽지 못한 파일이 {unknown}개입니다. 직접 대조하세요."
@@ -372,6 +375,13 @@ def exhibits(lines, heads, dated, kind, attachments=None):
             lo, hi = int(r[2]), int(r[3])
             if 0 <= hi - lo <= 1000:
                 cited.update((r[1], n, None) for n in range(lo, hi + 1))
+                missing = [n for n in range(lo, hi + 1) if (r[1], n) not in have]
+                if missing and r[1] in letters:
+                    numbers = ", ".join(map(str, missing[:20]))
+                    suffix = " 등" if len(missing) > 20 else ""
+                    out.append((level, i + 1, f"본문 범위 중 {r[1]} 제{numbers}호증{suffix}이 증거 목록에 없습니다.{note}"))
+            else:
+                out.append((LOOK, i + 1, "본문의 증거번호 범위를 직접 대조하세요."))
     if attachments is not None:
         out.extend(attachment_issues(attachments, listed))
         for key, i in listed.items():
@@ -466,6 +476,7 @@ def self_test():
     hit("돈을 빌려주었습니다", "민법 제598조에 따라 빌려주었습니다", LOOK, "law.go.kr")
     hit("돈을 빌려주었습니다", "빌려주었습니다(대법원 2000. 1. 1. 선고 99다1234 판결)", LOOK, "law.go.kr")
     hit("2026. 12. 28.\n", "", STOP, "작성일")
+    hit("(갑 제1호증)", "(갑 제1호증 내지 제5호증)", STOP, "제3, 4, 5호증")
     hit("(갑 제1호증)", "(갑 제3호증)", STOP, "갑 제3호증이 증거 목록에 없")
     hit("2. 갑 제2호증의 1", "2. 갑 제1호증", STOP, "두 번")
     hit("2. 갑 제2호증의 1", "2. 갑 제3호증", STOP, "제2호증이 빠져")
@@ -488,6 +499,8 @@ def self_test():
             return message
 
         assert attached() == report("소장", [])
+        combined = list(attachment_issues(root, {("갑", 1, None): 0, ("갑", 2, None): 1}))
+        assert len(combined) == 1 and combined[0][0] == LOOK and "나눈 자료" in combined[0][2]
         table = "| 호증 | 서증명 |\n| 갑 1 | 자료 |\n| 갑 2-1 | 자료 |\n| 갑 2-2 | 자료 |"
         assert "첨부" not in attached(table) and "건너뛰었습니다" not in attached(table)
         assert "갑 제2호증의 2 번호가 증거 목록에 없습니다" in attached(table.replace("갑 2-2", "갑 2-3"))
