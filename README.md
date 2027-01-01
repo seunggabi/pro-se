@@ -62,7 +62,7 @@ https://raw.githubusercontent.com/seunggabi/pro-se/main/docs/AI-%ED%94%84%EB%A1%
 | Gemini | 시험에서는 주소를 열지 못했습니다. [AI가 읽을 규칙](docs/AI-프롬프트.md#ai가-읽을-규칙)과 내 상황을 붙여 넣고, [내 상황 고르기](docs/시작하기.md#내-상황-고르기)에서 찾은 안내 문서도 복사하거나 [파일로 첨부](https://support.google.com/gemini/answer/14903178?hl=en)하세요 |
 | Claude Code | [한 줄로 설치](#ai와-함께-쓰기)하고 내 상황을 말합니다 |
 
-**어떤 앱이든 주소를 못 열면** 위 표의 Gemini 방법을 쓰세요. 파일을 첨부할 수 있다면 [최신 릴리스](https://github.com/seunggabi/pro-se/releases/latest)에서 `self-lawsuit-kr-bundles.zip`을 받아 압축을 풀고 내 상황에 맞는 파일 **하나만** 올려도 됩니다. 긴 파일은 어디까지 읽었는지 확인하세요.
+**어떤 앱이든 주소를 못 열면** 위 표의 Gemini 방법을 쓰세요. 파일을 첨부할 수 있다면 [최신 릴리스](https://github.com/seunggabi/pro-se/releases/latest)에서 파일명이 `-bundles.zip`으로 끝나는 사례 묶음 한 개를 받아 압축을 풀고 내 상황에 맞는 파일 **하나만** 올려도 됩니다. 긴 파일은 어디까지 읽었는지 확인하세요.
 
 *시험 범위* · 컴퓨터 웹에서 ChatGPT 무료 계정은 한 번, Gemini 무료 계정은 세 번 시험했습니다. ChatGPT도 일부 문서는 읽지 못했습니다. Claude와 휴대전화 앱은 안내 글만 확인했습니다. 화면과 한도는 바뀔 수 있고 결과도 매번 다를 수 있습니다.
 
