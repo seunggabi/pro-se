@@ -119,6 +119,9 @@ def run(pw, address):
         "1행 · 서식에 남은 입력 항목 확인, 여러 보기 중 해당하는 내용만 남기세요, 선택 입력 항목 확인"
     )
     assert p.input_value("#text") == draft and not net
+    p.fill("#text", "[기각된 경우만] [항고한 경우만] [기관명과 항고 사건번호]")
+    p.click("#check")
+    assert p.inner_text("#findings") == "1행 · 서식에 남은 입력 항목 확인, 선택 입력 항목 확인"
     draft = "피고 [ 알면 ]\n신청인 김갑동 (서명)\n이을순에 대한 신청\n김병순 [주소]\n[별지 1]"
     p.fill("#text", draft)
     p.click("#check")

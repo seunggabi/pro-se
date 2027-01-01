@@ -172,6 +172,7 @@ const draftFields = new Set([
   "주소", "본점 주소", "송달받을 주소", "도로명주소", "번호", "전화번호", "팩스번호", "전자우편",
   "날짜", "연도", "월", "일", "연도. 월. 일.", "연도. 월.", "날짜, 시각", "시각", "시작일", "종료일",
   "계약일", "선고일", "기간", "장소", "법원 이름", "법원", "재판부", "사건번호", "사건명", "죄명",
+  "기관명과 항고 사건번호", "기각 통지 없이 신청하면: 예외 사유와 그 사유가 생긴 날",
   "금액", "은행", "계좌번호", "상대방 수", "상대방 수 + 1", "자료 이름", "첨부할 자료명", "통수",
 ]);
 const draftChoices = new Set([
@@ -188,7 +189,7 @@ function inspect(line) {
     const label = raw.trim().replace(/\s+/g, " ");
     if (draftFields.has(label)) field = true;
     if (draftChoices.has(label.replace(/ ?\/ ?/g, "/"))) choice = true;
-    if (label === "알면") optional = true;
+    if (["알면", "항고한 경우만", "기각된 경우만"].includes(label)) optional = true;
   }
   if (field) issues.push("서식에 남은 입력 항목 확인");
   if (choice) issues.push("여러 보기 중 해당하는 내용만 남기세요");
