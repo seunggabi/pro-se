@@ -155,3 +155,17 @@ python3 scripts/verify_citations.py
 
 보낸 글은 [CC BY 4.0](https://github.com/seunggabi/pro-se/blob/main/LICENSE), 코드(`scripts/`, `hooks/` 등)는 [MIT](https://github.com/seunggabi/pro-se/blob/main/scripts/LICENSE)로 공개됩니다.
 직접 썼거나 이 조건으로 공개할 권리가 있는 것만 보내 주세요. AI를 써서 만들었으면 그렇다고 적어 주세요.
+
+## 임시공휴일 확인
+
+`holidays` 작업은 매일 한국 시각 오전 7시 17분에 실행되도록 예약합니다. 저장소의 `KASI_SERVICE_KEY`에 [한국천문연구원 특일 정보](https://www.data.go.kr/data/15012690/openapi.do)의 일반 인증키(Decoding)가 있으면 공휴일 조회 API를 씁니다. 키가 없으면 [공개 달력](https://astro.kasi.re.kr/kor/life/post/calendarData?year=2027)의 국경일과 공휴일 표만 확인합니다. 임시공휴일이 늦게 반영되거나 빠질 수 있습니다.
+
+- 대상은 계산기에 추가 휴일을 등록한 연도입니다. 현재 2026년과 2027년입니다.
+- 새 날짜가 있으면 작업이 검토를 요청하며 실패로 표시됩니다. 실행 결과의 `holidays.patch`를 내려받아 정부 공고와 대조하세요. 조회 오류도 실패로 표시되며 기존 자료는 유지합니다.
+- 공고와 일치할 때만 로컬에서 아래 명령으로 두 계산기를 갱신하고 변경분을 검토한 뒤 PR을 만드세요. 기존 날짜의 취소·변경은 직접 확인하세요.
+
+```
+python3 scripts/check_holidays.py --apply
+git diff -- scripts/calc.py tools/guide.js
+python3 scripts/check_batch.py
+```
