@@ -96,11 +96,22 @@ def run(pw, address):
         p.select_option("#unit", u)
         assert str(calc.deadline(datetime.date.fromisoformat(d), str(n) + u)) in go()
     tab("draft")
-    for token in ("[이름]", "[날짜]", "[금액]", "예납 송달료 [ 금액 ]원"):
-        p.fill("#text", "[민법 제1조] [증거 1]\n" + token)
+    for token in ("[이름]", "[날짜]", "[금액]", "예납 송달료 [ 금액 ]원", "[번호]", "[주소]", "[법원 이름]"):
+        draft = "[민법 제1조] [증거 1] [갑 제1호증]\n" + token
+        p.fill("#text", draft)
         p.click("#check")
         assert p.inner_text("#findings") == "2행 · 서식에 남은 입력 항목 확인"
-        assert p.input_value("#text").endswith(token)
+        assert p.input_value("#text") == draft
+    draft = "피고 [ 알면 ]\n신청인 김갑동 (서명)\n이을순에 대한 신청\n김병순 [주소]\n[별지 1]"
+    p.fill("#text", draft)
+    p.click("#check")
+    assert p.inner_text("#findings").splitlines() == [
+        "1행 · 선택 입력 항목 확인",
+        "2행 · 서식 예시와 같은 이름 확인",
+        "3행 · 서식 예시와 같은 이름 확인",
+        "4행 · 서식에 남은 입력 항목 확인, 서식 예시와 같은 이름 확인",
+    ]
+    assert p.input_value("#text") == draft and not net
     p.fill(
         "#text", "[ ]\n2026-02-29\n2024년 2월 29일\nsample@example.invalid\n010-0000-0000\n000000-1000000"
     )
