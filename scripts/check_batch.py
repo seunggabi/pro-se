@@ -29,9 +29,11 @@ def jobs(quick):
         yield ("-m", "unittest", "discover", "-s", "scripts", "-p", "test_law*.py")
     else:
         print("미포함 법령 단위 검사")
+    yield ("check_holidays.py", "--self-test")
     if quick:
         print("빠른 검사에서 제외: 인용 대조, 묶음 생성")
     else:
+        yield ("check_office.py",)
         yield ("verify_citations.py",)
         yield ("bundle.py",)
 
