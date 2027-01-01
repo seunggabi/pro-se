@@ -111,6 +111,31 @@ def _compare(request, reason):
     return issues
 
 
+def _clause_issues(lines, begin, end):
+    partial = re.compile(r"(?<![0-9,])(" + MONEY + r")중(?:일부(?:인|로서)?)?금?(" + MONEY + r")(?=을?지급|및이에대하여)")
+    issues = []
+    text = "".join(lines[begin:end])
+    row, offset, start = begin, 0, 0
+    for stop in re.finditer("지급하라", text):
+        while offset + len(lines[row]) <= start:
+            offset += len(lines[row])
+            row += 1
+        clause = text[start:stop.end()]
+        for match in partial.finditer(clause):
+            total, amount = match.groups()
+            if int(amount[:-1].replace(",", "")) > int(total[:-1].replace(",", "")):
+                while offset + len(lines[row]) <= start + match.start():
+                    offset += len(lines[row])
+                    row += 1
+                issues.append((row + 1, "청구취지에서 일부 금액이 총액보다 큽니다. 두 금액을 확인해 주세요."))
+        if "이에대하여" in clause:
+            issues.extend(_reversed_dates((row + 1, "", clause.split("이에대하여", 1)[1])))
+        start = stop.end()
+        if text.startswith(".", start):
+            start += 1
+    return issues
+
+
 def check(lines):
     """(1부터 센 줄 번호, 직접 확인할 내용) 목록을 돌려준다."""
     lines = [re.sub(r"[\s*#]", "", line) for line in lines]
@@ -122,31 +147,33 @@ def check(lines):
     end = next((i for i in range(ground + 1, len(lines))
                 if lines[i] in ("입증방법", "증명방법", "첨부서류", "```")), len(lines))
     limited = re.search(r"일부청구|일부만|예비적|선택적|주위적", "".join(lines[:end]))
+    local = _clause_issues(lines, goal + 1, ground)
     requests = _parts(lines, goal + 1, ground, False)
     if requests:
+        dates = [issue for request in requests.values() for issue in _reversed_dates(request)]
+        local = list(dict.fromkeys(local + dates))
         if limited or re.search(r"연대|공동하여|각자|부진정", "".join(lines[goal:end])):
-            return []
+            return local
         reasons = _parts(lines, ground + 1, end, True)
         if requests.keys() != reasons.keys():
-            return []
+            return local
         # 표지가 없으면 항목 순서가 달라도 금액별 횟수만 비교한다.
         if 0 in requests:
             remaining = Counter(amount for _, amount, _ in requests.values())
             for row, amount, _ in reasons.values():
                 if not remaining[amount]:
-                    return [(row, "청구취지와 청구원인의 지급액 목록이 다릅니다. 금액별 건수를 확인해 주세요.")]
+                    return local + [(row, "청구취지와 청구원인의 지급액 목록이 다릅니다. 금액별 건수를 확인해 주세요.")]
                 remaining[amount] -= 1
-            return []
-        issues = []
+            return local
+        issues = local
         for key, request in requests.items():
-            issues.extend(_reversed_dates(request))
             issues.extend(_compare(request, reasons[key]))
         return issues
     request = _payment(lines, goal + 1, ground)
     if not request:
-        return []
+        return local
     row, amount, _ = request
-    issues = _reversed_dates(request)
+    issues = list(dict.fromkeys(local + _reversed_dates(request)))
     if limited:
         return issues
     stated = [(i + 1, m[1]) for i, line in enumerate(lines[:goal])
@@ -216,3 +243,15 @@ def self_test():
     assert not check(mismatch[:-1])
     assert not check(["예비적 청구", *mismatch])
     assert not check([*mismatch[:4], multi[4], mismatch[5]])
+
+    for label in ("주위적 청구", "예비적 청구", "일부청구", "연대하여"):
+        assert not check([label, *multi])
+        assert check([label, *reversed_dates])[0][0] == 3
+    joint = "피고들은 연대하여 원고에게 100원 및 이에 대하여 "
+    assert check(["청구취지", joint + terms.replace("4. 1.", "2. 1.") + "을 지급하라.", "청구원인"])[0][0] == 2
+    for amount, count in (("900", 0), ("1,000", 0), ("1,001", 1)):
+        line = f"피고는 원고에게 1,000원 중 일부인 {amount}원을 지급하라."
+        assert len(check(["청구취지", line, "청구원인"])) == count
+        assert not check(["청구취지", "청구원인", line])
+        assert len(check(["청구취지", *line.split(" 지급"), "청구원인"])) == 0
+        assert len(check(["청구취지", line.split(" 지급")[0], "지급하라.", "청구원인"])) == count
