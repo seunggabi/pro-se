@@ -114,13 +114,25 @@ def _compare(request, reason):
 def _clause_issues(lines, begin, end):
     partial = re.compile(r"(?<![0-9,])(" + MONEY + r")중(?:일부(?:인|로서)?)?금?(" + MONEY + r")(?=을?지급|및이에대하여)")
     issues = []
-    for row in range(begin, end):
-        for clause in re.findall(r".*?지급하라", lines[row]):
-            for total, amount in partial.findall(clause):
-                if int(amount[:-1].replace(",", "")) > int(total[:-1].replace(",", "")):
-                    issues.append((row + 1, "청구취지에서 일부 금액이 총액보다 큽니다. 두 금액을 확인해 주세요."))
-            if "이에대하여" in clause:
-                issues.extend(_reversed_dates((row + 1, "", clause.split("이에대하여", 1)[1])))
+    text = "".join(lines[begin:end])
+    row, offset, start = begin, 0, 0
+    for stop in re.finditer("지급하라", text):
+        while offset + len(lines[row]) <= start:
+            offset += len(lines[row])
+            row += 1
+        clause = text[start:stop.end()]
+        for match in partial.finditer(clause):
+            total, amount = match.groups()
+            if int(amount[:-1].replace(",", "")) > int(total[:-1].replace(",", "")):
+                while offset + len(lines[row]) <= start + match.start():
+                    offset += len(lines[row])
+                    row += 1
+                issues.append((row + 1, "청구취지에서 일부 금액이 총액보다 큽니다. 두 금액을 확인해 주세요."))
+        if "이에대하여" in clause:
+            issues.extend(_reversed_dates((row + 1, "", clause.split("이에대하여", 1)[1])))
+        start = stop.end()
+        if text.startswith(".", start):
+            start += 1
     return issues
 
 
@@ -241,3 +253,5 @@ def self_test():
         line = f"피고는 원고에게 1,000원 중 일부인 {amount}원을 지급하라."
         assert len(check(["청구취지", line, "청구원인"])) == count
         assert not check(["청구취지", "청구원인", line])
+        assert len(check(["청구취지", *line.split(" 지급"), "청구원인"])) == 0
+        assert len(check(["청구취지", line.split(" 지급")[0], "지급하라.", "청구원인"])) == count
